@@ -1,0 +1,232 @@
+[
+  {
+    "id": "msn",
+    "name": "MSN Messenger",
+    "years": "1999–2014",
+    "era": "2005",
+    "width": 675,
+    "height": 526,
+    "maker": "Microsoft",
+    "tag": "One nudge could shake a whole desktop.",
+    "story": "In 1999, MSN Messenger put a list of friends on the family PC. Signing in announced your arrival. Going “Away” could mean dinner, homework or a quiet plea for someone to ask where you were.",
+    "detail": "By the mid-2000s, a display name might contain a song lyric, a secret message and several emoticons. A nudge made the recipient’s conversation window shake. Try one on Alex.",
+    "end": "Renamed Windows Live Messenger in 2006, the service gave way to Skype in most markets in 2013. The last regional holdout, mainland China, closed in 2014.",
+    "links": [
+      [
+        "The Guardian · The move to Skype",
+        "https://www.theguardian.com/technology/2013/jan/11/windows-messenger-close-march-microsoft"
+      ],
+      [
+        "MSN Messenger · Release history",
+        "https://en.wikipedia.org/wiki/MSN_Messenger"
+      ]
+    ]
+  },
+  {
+    "id": "xp",
+    "name": "Windows XP",
+    "years": "2001–2014",
+    "era": "2002",
+    "width": 740,
+    "height": 555,
+    "maker": "Microsoft",
+    "tag": "A green hill, a blue taskbar and a new Start.",
+    "story": "Windows XP brought home and business users onto the same Windows NT foundation. Microsoft celebrated its October 2001 retail launch in New York’s Times Square.",
+    "detail": "The bright Luna theme gave the Start menu two columns. Frequently used programs lived on the left, while documents and system tools lived on the right. Try opening My Documents from Start.",
+    "end": "Extended support for the standard desktop editions ended on April 8, 2014. That date marks the end of routine support. Plenty of machines kept running XP afterward.",
+    "links": [
+      [
+        "Microsoft · Launch announcement",
+        "https://news.microsoft.com/source/2001/10/25/windows-xp-is-here/"
+      ],
+      [
+        "Microsoft · Support dates",
+        "https://learn.microsoft.com/lifecycle/products/windows-xp"
+      ]
+    ]
+  },
+  {
+    "id": "ie",
+    "name": "Internet Explorer 6",
+    "years": "2001–2006",
+    "era": "2003",
+    "width": 760,
+    "height": 570,
+    "maker": "Microsoft",
+    "tag": "A browser window for every page.",
+    "story": "Internet Explorer 6 shipped with Windows XP. In the years before built-in tabs arrived in IE7, following a handful of links could fill the taskbar with separate browser windows.",
+    "detail": "Personal homepages mixed tiled backgrounds, visitor counters and guestbooks. Follow a link from the local directory to find a tiny piece of that web. These pages are original tributes, written for the museum.",
+    "end": "The dates here mark IE6’s time as the current major release. IE7 succeeded it in 2006. Support continued on Windows XP through April 2014 and on some other systems beyond that.",
+    "links": [
+      [
+        "Internet Explorer 6 · Version history",
+        "https://en.wikipedia.org/wiki/Internet_Explorer_6"
+      ],
+      [
+        "Microsoft · XP lifecycle",
+        "https://learn.microsoft.com/lifecycle/products/windows-xp"
+      ]
+    ]
+  },
+  {
+    "id": "skype",
+    "name": "Skype Classic",
+    "years": "2003–2018",
+    "era": "2011",
+    "width": 710,
+    "height": 540,
+    "maker": "Skype Technologies",
+    "tag": "“Can you hear me now?”",
+    "story": "Skype launched in 2003. Free computer-to-computer voice calls gave people a way to talk across borders without watching a long-distance phone bill climb.",
+    "detail": "The desktop contact list combined presence, chat and calling. By 2014 Skype had reached hundreds of millions of people. Try a simulated call to hear how it felt to wait for a friend to pick up, with sound effects enabled.",
+    "end": "Support for the classic version 7 desktop client ended in 2018 as Microsoft moved users to version 8. The wider consumer Skype service retired on May 5, 2025.",
+    "links": [
+      [
+        "The Register · Classic client",
+        "https://www.theregister.com/software/2018/11/02/in-memoriam-see-you-in-valhalla-skype-classic-version-8-can-never-replace-you/512934"
+      ],
+      [
+        "Microsoft · Skype retirement",
+        "https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know"
+      ]
+    ]
+  },
+  {
+    "id": "plus",
+    "name": "Google+",
+    "years": "2011–2019",
+    "era": "2012",
+    "width": 730,
+    "height": 565,
+    "maker": "Google",
+    "tag": "Who belongs in your Circles?",
+    "story": "Google+ launched in 2011 with an idea borrowed from everyday life. Your classmates, family and closest friends might all know you, but each group saw a different side of you.",
+    "detail": "Circles let people choose who could see a post. The +1 button marked a favorite. A year after launch, Google said more than 250 million people had upgraded to Google+. That count included people who rarely visited.",
+    "end": "Google cited low use and the difficulty of maintaining the service. After discovering a second API bug, it moved the consumer shutdown forward to April 2019.",
+    "links": [
+      [
+        "Google · The first year",
+        "https://blog.google/products-and-platforms/products/google-plus/1/"
+      ],
+      [
+        "Google · Shutdown announcement",
+        "https://blog.google/innovation-and-ai/technology/safety-security/expediting-changes-google-plus/"
+      ]
+    ]
+  },
+  {
+    "id": "amp",
+    "name": "Winamp",
+    "years": "1997–2013",
+    "era": "2002",
+    "width": 604,
+    "height": 575,
+    "maker": "Nullsoft",
+    "tag": "A stereo small enough to fit beside your chat window.",
+    "story": "The first Winamp appeared in 1997. As MP3 collections grew, listeners built playlists from files on their own hard drives. A compact player, an equalizer and a playlist could sit next to each other on a crowded desktop.",
+    "detail": "Fans drew replacement graphics called skins. The same buttons could look like studio gear, a game console or a bright pink toy. Try the three skins here, then load some audio from your device.",
+    "end": "The dates cover the original Nullsoft and AOL era. AOL announced a shutdown in 2013, but Radionomy bought Winamp in 2014. The player survived the announcement.",
+    "links": [
+      [
+        "Winamp · Version history",
+        "https://en.wikipedia.org/wiki/Winamp"
+      ],
+      [
+        "Ars Technica · The acquisition",
+        "https://arstechnica.com/information-technology/2014/01/winamps-new-owner-has-big-plans-for-mobile-even-car-audio-systems/"
+      ]
+    ]
+  },
+  {
+    "id": "paint",
+    "name": "Paint Classic",
+    "years": "2001–2009",
+    "era": "2002",
+    "width": 716,
+    "height": 609,
+    "maker": "Microsoft",
+    "tag": "One pixel at a time.",
+    "story": "The little toolbox at the side of Paint was a first art studio for many Windows users. On Windows XP, picking a pencil and a color was enough to start making avatars and tiny web graphics.",
+    "detail": "Try outlining a shape and filling it with the bucket. A single missing pixel lets the color spill out. This museum adds a shortcut to send your picture to the other exhibits.",
+    "end": "These dates describe the XP-style interface. Windows 7 introduced the ribbon in 2009, replacing the familiar menus and tool area. Paint itself continued.",
+    "links": [
+      [
+        "Microsoft · Windows XP launch",
+        "https://news.microsoft.com/source/2001/10/25/windows-xp-is-here/"
+      ],
+      [
+        "Windows 7 Step by Step · Paint and the ribbon (PDF)",
+        "https://download.microsoft.com/download/9/a/3/9a36304d-cb64-427e-a184-4ed1bb556712/win7_sbs_earlycontent_ch1.pdf#page=33"
+      ]
+    ]
+  },
+  {
+    "id": "geo",
+    "name": "GeoCities",
+    "years": "1994–2009",
+    "era": "1999",
+    "width": 756,
+    "height": 590,
+    "maker": "Beverly Hills Internet / Yahoo!",
+    "tag": "An address in a neighborhood of strangers.",
+    "story": "GeoCities began as Beverly Hills Internet in 1994. Its neighborhoods grouped personal homepages by interest. Fans, hobbyists and first-time authors could set up a little corner of the web and link to their neighbors.",
+    "detail": "A small visitor counter made it feel real when somebody dropped by. In this recreation you can pick a neighborhood, decorate your page and visit it through Internet Explorer. The counter records visits inside this session.",
+    "end": "Yahoo bought GeoCities in 1999. The main English-language service closed in October 2009 and preservation groups raced to save millions of pages. GeoCities Japan lasted until March 2019.",
+    "links": [
+      [
+        "Computer History Museum · Deleted City",
+        "https://computerhistory.org/exhibits/deleted-city/"
+      ],
+      [
+        "Archive Team · GeoCities Japan",
+        "https://wiki.archiveteam.org/index.php/GeoCities_Japan"
+      ]
+    ]
+  },
+  {
+    "id": "space",
+    "name": "MySpace",
+    "years": "2003–2013",
+    "era": "2006",
+    "width": 768,
+    "height": 604,
+    "maker": "MySpace",
+    "tag": "Your best friends, in public order.",
+    "story": "MySpace launched in 2003. Its profile pages gave people room to experiment with HTML, backgrounds, photos and music. By 2006 it had become one of the most visited destinations on the American web.",
+    "detail": "Putting eight people at the top of a friends list made private friendships very public. Swap two people on your own page. Imagine explaining the change at school tomorrow.",
+    "end": "The dates mark the classic profile era. By 2013, after changes in ownership and competition from Facebook, Myspace had been rebuilt around music discovery. The old profile layout gave way to a different experience.",
+    "links": [
+      [
+        "IEEE Technology Navigator · MySpace",
+        "https://technav.ieee.org/topic/myspace/"
+      ],
+      [
+        "TechRadar · The 2013 redesign",
+        "https://www.techradar.com/news/internet/new-myspace-unveiled-ahead-of-2013-launch-1113083"
+      ]
+    ]
+  },
+  {
+    "id": "reader",
+    "name": "Google Reader",
+    "years": "2005–2013",
+    "era": "2008",
+    "width": 754,
+    "height": 557,
+    "maker": "Google",
+    "tag": "Your morning paper, assembled one blog at a time.",
+    "story": "Reader launched in 2005. Sites published small files called feeds, usually in RSS or Atom format. Reader collected new posts from the feeds you chose, so a dozen favorite blogs could share a single inbox.",
+    "detail": "Some people worked through hundreds of posts using just a keyboard. Open an article here and use J and K to move through the feed. Press S to star one for later. The sample blogs were written for this museum.",
+    "end": "Google shut Reader down on July 1, 2013. It cited declining use and a decision to focus on fewer products. The open feed formats lived on in other readers.",
+    "links": [
+      [
+        "Google Reader Blog · Retirement",
+        "https://googlereader.blogspot.com/2013/03/powering-down-google-reader.html"
+      ],
+      [
+        "Google Operating System · Keyboard navigation",
+        "https://googlesystem.blogspot.com/2007/02/navigating-google-reader.html"
+      ]
+    ]
+  }
+]

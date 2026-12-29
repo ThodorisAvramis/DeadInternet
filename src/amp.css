@@ -1,0 +1,38 @@
+.winamp{--neon:#84ff6f;--shell:#383852;--light:#77778f;--accent:#f6cb65;min-height:100%;display:grid;align-content:center;background:#15151d;padding:10px;font:14px 'Courier New',monospace;color:#e8e8f7}
+.winamp[data-skin="1"]{--neon:#82edff;--shell:#204762;--light:#5f8ca6;--accent:#72d7fa}
+.winamp[data-skin="2"]{--neon:#ff9de7;--shell:#572d5b;--light:#92649e;--accent:#ffbdca}
+.deck{width:min(100%,570px);margin:auto;min-width:0;box-shadow:0 6px 16px #0006}
+.module{border:3px ridge var(--light);background:var(--shell);padding:4px 10px 9px;min-width:0}
+.stripe{display:flex;align-items:center;gap:8px;font-weight:bold;letter-spacing:2px;color:#fff;text-shadow:1px 2px #111;margin-bottom:7px}
+.stripe:before,.stripe:after{content:'';flex:1;background:repeating-linear-gradient(#100f23 0 1px,var(--accent) 1px 2px);height:9px}
+.lcd,.keys,.bands,.filebar{display:flex;gap:7px;align-items:center}
+.lcd>div:first-child,.song,.tracks{color:var(--neon);background:#07120d;border:2px inset var(--light);padding:4px}
+.lcd>div:first-child{text-align:right}
+.lcd output{font-size:30px;line-height:1;letter-spacing:2px}
+.lcd canvas{margin-top:4px;width:123px}
+.trackinfo{flex:1;min-width:0}
+.trackinfo label{display:flex;align-items:center}
+.trackinfo input{flex:1}
+.song,.track{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.transport{font-size:13px;margin:6px 0;color:var(--accent)}
+.winamp input{padding:0;accent-color:var(--accent);cursor:pointer}
+.seek{width:100%;margin:7px 0}
+.metal{background:linear-gradient(#dee1e8,#9da4b7);color:#152038;font:bold 13px Arial;padding:4px 10px;border:2px outset #ddd}
+.keys .metal{flex:1;min-width:0}
+.metal:active,.metal[aria-pressed=true]{border-style:inset;background:var(--neon)}
+.bands{justify-content:space-evenly}
+.bands label{display:grid;justify-items:center;gap:4px;font-size:12px}
+.bands input{height:60px;width:18px;writing-mode:vertical-lr;direction:rtl}
+.amp-actions{display:grid;gap:5px}
+.tracks{height:81px;overflow:auto;position:relative}
+.track{display:block;width:100%;font-size:14px;text-align:left;padding:3px}
+.track[aria-pressed=true]{background:#29347c;color:white}
+.empty{text-align:center;padding:9px 0;line-height:1.55}
+.filebar{margin-top:6px}
+@container(max-width:470px){
+ .winamp{padding:4px}.module{padding:4px 5px 8px}
+ .lcd canvas{width:86px}.lcd output{font-size:24px}
+ .keys,.bands{gap:2px}.metal{padding:6px 3px;font-size:12px}
+ .bands label{font-size:11px}.tracks{height:112px}
+ .keys .metal:nth-last-child(-n+2){flex:1.45}
+}

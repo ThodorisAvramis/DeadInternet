@@ -1,0 +1,73 @@
+/* GeoCities and IE share a homepage rendering. */
+.geocities,.myspace,.reader{height:100%;overflow:auto;font:14px Arial,sans-serif}
+.geocities{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;background:#dbdbe1;color:#151330}
+.geohead,.spacehead{grid-column:1/-1;background:linear-gradient(90deg,#1d255f,#354ea4);color:white;display:flex;align-items:center;gap:6px;padding:7px 10px}
+.geohead b{font:bold italic 21px Georgia;color:#ffe348}
+.geohead button,.geotools button{background:#eee;color:#171830;border:2px outset #fff;font-weight:bold}
+.geohead button,.spacehead button{margin-left:auto}
+.geoedit{padding:10px;border:2px outset white;display:flex;flex-direction:column;gap:8px}
+.geoedit label:not(.check),.editspace label,.msnedit label{display:grid;gap:3px;font-weight:bold}
+.geoedit textarea,.editspace textarea{width:100%;resize:vertical;min-height:68px;font:14px Arial}
+.geoedit input,.geoedit textarea,.geoedit select,.editspace input,.editspace textarea,.msnedit input{font-weight:normal}
+.geoedit .check{margin:0;align-items:center}
+.geotools{display:flex;flex-wrap:wrap;gap:5px}
+.geotools button{padding:4px 6px}
+.geoedit small{font-size:13px;line-height:1.35}
+.geopreview{padding:8px;display:grid;min-width:0}
+.web.Geo{padding:0 0 6px}
+.web.Geo button{margin:10px auto}
+.homestead{text-align:center;padding:20px;overflow-wrap:anywhere;line-height:1.5;font-family:'Comic Sans MS',cursive;font-size:16px;box-shadow:0 0 0 1px #141036;min-width:0}
+.homestead small{font-family:monospace;font-size:14px}
+.homestead p{white-space:pre-line}
+.homestead h2{margin:16px 0;font-size:26px;text-shadow:1px 2px #8664cb55}
+.homestead img{margin:15px auto;max-width:100%}
+.myart{width:min(185px,80%);border:4px ridge #bbb}
+.works{background:repeating-linear-gradient(45deg,black 0 8px,#fc0 8px 16px);color:#14141f;padding:8px 10px;background-clip:border-box;display:inline-block;font:bold 16px 'Courier New';text-shadow:1px 1px #ff0;box-shadow:inset 0 22px 0 0 #fede4f}
+.works{background:linear-gradient(#ffda42,#ffda42) center /100% calc(100% - 12px) no-repeat,repeating-linear-gradient(45deg,black 0 8px,#fc0 8px 16px);box-shadow:none;padding-block:10px}
+.counter code{letter-spacing:3px;background:#000;color:#63fc80;padding:2px 6px;border:2px inset silver}
+.night,.myspace[data-theme=skies]{background:radial-gradient(#fff 1px,transparent 1px) 0 0/78px 67px,radial-gradient(#977bfa 1px,transparent 1px) 13px 15px/55px 43px,#101043;color:#eeeaff}
+.night h2{color:#ffdc52}
+.candy{background:repeating-linear-gradient(135deg,#fff1f6 0 10px,#ffdceb 10px 20px);color:#7a1548}
+.sea{background:repeating-conic-gradient(#93ecee 0 25%,#89e0ee 0 50%) 0 0/30px 30px;color:#0b2858}
+.paper.homestead{background:repeating-linear-gradient(#fff 0 26px,#bdd1eb 26px 27px);color:#0a317e;font-size:16px;overflow:visible}
+@container(max-width:580px){.geocities{display:block}.geohead{font-size:0}.geohead button{font-size:14px}.geoedit{display:grid;grid-template-columns:1fr 1fr}.geoedit label{min-width:0}.geoedit label:nth-child(3),.geoedit small,.geotools{grid-column:1/-1}.geoedit textarea{min-height:55px}.geoedit select{max-width:100%}}
+/* MySpace */
+.myspace{background:#e8e8e8;color:#162037;--heading:#f5d399;--hot:#a33905;--link:#1843a0}
+.myspace[data-theme=scene]{background:repeating-linear-gradient(45deg,#25102b 0 7px,#541641 7px 14px);--heading:#ffd5f6;--hot:#8e0f6c;--link:#9a1568}
+.myspace[data-theme=skies]{--heading:#d3d5ff;--hot:#312080;--link:#40368d}
+.spacehead{background:#083796;border-bottom:6px solid #6f9edd;padding:8px 14px}
+.spacehead b{font:700 21px Arial;letter-spacing:-.7px}
+.spacehead button{background:#fff;color:#12378b;font-weight:bold}
+.profile{display:grid;grid-template-columns:32% minmax(0,1fr);gap:14px;padding:12px;max-width:820px;margin:auto;color:#121425}
+.profile>div,.editspace{background:white;padding:10px;overflow-wrap:anywhere;align-self:start}
+.profile h2{font-size:21px;margin:0 0 10px}
+.portrait{display:grid;place-items:center;min-height:120px;background:linear-gradient(35deg,#715eba,#ffb5ce)}
+.portrait img{max-width:100%}
+.profile p{margin:9px 0;line-height:1.4;white-space:pre-wrap}
+.profile h3{margin:12px 0 8px;background:var(--heading);color:var(--hot);font-size:16px;padding:5px}
+.blurbs h3:first-child{margin-top:0}
+.online{color:#187526}
+.paintlink button,.friend{color:var(--link);font-weight:bold;padding:6px 0}
+.top8{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.friend{flex-flow:column;gap:4px}
+.friend[aria-pressed=true]{background:var(--heading);outline:2px dotted var(--hot)}
+.friend .avatar{border-radius:0;font:24px Georgia;width:50px;height:50px}
+.blurbs form,.msnactions,.portraits{display:flex;gap:5px}
+.blurbs form input{flex:1}
+.blurbs form button,.editspace button{background:var(--link);color:white;font-weight:bold}
+.comments b{color:var(--link);margin-right:5px}
+.comments p{padding:8px;background:#fff3dc}
+.editspace{max-width:450px;display:grid;gap:12px;color:#101827;padding:18px;margin:12px auto}
+.editspace h3,.msnedit h3{margin:0}
+@container(max-width:540px){.profile{display:block;padding:8px}.bio{display:flow-root}.spacehead span{display:none}.portrait{float:left;width:90px;min-height:85px;margin-right:10px}.bio h3{clear:both}.spacehead b{font-size:18px}}
+/* Messenger settings */
+.live .mycard{gap:6px;align-content:center}
+.live .mycard>img{object-fit:cover;border:1px solid #839ccf;background:white;border-radius:4px}
+.live .mycard>div{min-width:0;overflow-wrap:anywhere}
+.live .mycard b{display:block;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msntag{color:#365896;font-size:14px;flex-basis:100%}
+.msntag:empty{display:none}
+.editmsn{padding:4px;color:#1c468a;text-decoration:underline;font-size:14px}
+.msnedit{position:absolute;inset:0;margin:auto;max-width:342px;max-height:335px;overflow:auto;background:linear-gradient(#d5ecff,#f8fcff);border:2px solid #7396c7;padding:15px;display:grid;gap:12px;box-shadow:0 3px 25px #19336766}
+.portraits button{padding:3px;flex:1}
+@container(max-width:545px){.live .mycard{flex-wrap:wrap}.msntag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block!important}.msntag:empty{display:none!important}.live .mycard b{max-width:88px}.msnedit{font-size:14px}}

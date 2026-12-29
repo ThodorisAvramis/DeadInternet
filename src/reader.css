@@ -1,0 +1,41 @@
+.reader{display:flex;flex-direction:column;background:#fff;color:#161621;min-height:290px}
+.reader header,.reader footer,.feedhead,.headline,.sub{display:flex;align-items:center}
+.reader header{gap:16px;padding:12px;background:white}
+.reader header b{font:22px Georgia;white-space:nowrap;letter-spacing:-.7px}
+.reader header span{font-weight:bold;color:#1b60cd}
+.reader header span:nth-child(2),.reader header span:nth-child(6){color:#ca291d}
+.reader header span:nth-child(3){color:#cd8505}
+.reader header span:nth-child(5){color:#078443}
+.reader header input{flex:1;max-width:380px}
+.feedpage{display:grid;grid-template-columns:176px 1fr;min-height:0;flex:1}
+.feedpage nav{background:#edf4fc;border-top:1px solid #cadaee;overflow:auto}
+.sub{width:100%;padding:11px 9px;justify-content:space-between;font-size:14px;text-align:left;color:#1a3766}
+.sub:nth-child(3){border-top:1px solid #becfe6}
+.sub[aria-pressed=true]{background:#c9dcf9;font-weight:bold}
+.sub b{font-weight:normal;color:#405c8b}
+.feedpage section{display:flex;flex-direction:column;min-height:0}
+.feedhead{padding:5px 8px;gap:6px;background:#d9e8fc;border-block:1px solid #bdcfe5}
+.feedhead b{margin-right:auto}
+.feedbtn{padding:4px 7px;font-size:13px;border:1px solid #98a7be;border-radius:2px;background:linear-gradient(white,#e9e9ea)}
+.articles{overflow:auto;flex:1}
+.article{border-bottom:1px solid #c8d3e2;background:#fafcff}
+.article.read{background:#f0f3f6}
+.article.selected{box-shadow:inset 3px 0 #f4a32b;background:white}
+.star{font-size:23px;padding:4px 7px;color:#625b5a}
+.star[aria-pressed=true]{color:#ffb100;text-shadow:0 1px 1px #845307}
+.story{flex:1;min-width:0;align-items:flex-start;flex-direction:column;text-align:left;padding:8px 8px 8px 1px;gap:4px;font-weight:bold;color:#172447}
+.read .story{font-weight:normal}
+.story small{color:#4b617c;font-size:13px;font-weight:normal}
+.entry{line-height:1.55;padding:0 16px 14px 36px;font-size:16px}
+.entry p{margin:4px 0 10px}
+.entrylink{color:#123d9b;text-decoration:underline;font-size:14px;padding-left:0}
+.noitems{padding:12px}
+.reader footer{padding:6px 10px;background:#e8f0fa;font-size:13px}
+@container(max-width:600px){
+ .feedpage{display:flex;flex-direction:column}
+ .feedpage nav{display:flex;overflow:auto;flex-shrink:0}
+ .sub{flex-shrink:0;width:auto;border:0!important;white-space:nowrap;padding:9px}
+ .reader header{gap:8px;padding:7px}.reader header b{font-size:18px}
+ .feedhead b,.reader footer{display:none}
+ .entry{padding-left:17px}
+}

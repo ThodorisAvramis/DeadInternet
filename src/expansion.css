@@ -1,0 +1,54 @@
+/* Ten objects, with the original five grouped above the new collection. */
+.museum .banner{flex-basis:138px}
+.museum .shelf{padding-top:10px;padding-bottom:10px}
+.museum .tile{padding-block:7px;gap:4px}
+.museum .tile img{margin-bottom:2px}
+.collection:not(.list){row-gap:9px}
+.museum .list .tile{padding:9px}
+.start-menu .option{padding-block:4px}
+.start-menu .option img{width:24px;height:24px}
+@container(max-width:700px){.museum .banner{flex-basis:120px}.collection:not(.list){grid-template-columns:repeat(4,1fr)}}
+@container(max-width:560px){.collection:not(.list){grid-template-columns:repeat(2,1fr)}}
+@container(max-width:440px){.museum .banner{flex-basis:104px}.museum .list .tile{padding:6px 5px}.list .tile img{height:36px;width:36px}}
+/* Classic drawing studio */
+.studio{height:100%;min-height:320px;display:flex;flex-direction:column;background:#ede9d8;color:#121223;font:14px Tahoma,Arial,sans-serif}
+.paintmenu{display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:4px;border-bottom:2px groove white}
+.paintmenu span{flex:1}
+.paintmenu button{padding:5px 8px}
+.paintmenu button:hover{background:#d6e5f7}
+.paintmenu select{padding:3px}
+.pad{display:flex;flex:1;min-height:0}
+.toolsXP{display:grid;grid-template-columns:1fr 1fr;width:68px;gap:1px;padding:3px;align-content:start;overflow:auto;flex-shrink:0}
+.toolsXP button{padding:3px;border:1px solid #83858c;box-shadow:inset 1px 1px white;background:#ede9d8}
+.toolsXP button[aria-pressed=true]{background:#b4d7f2;box-shadow:inset 1px 1px #365b88}
+.toolsXP select{grid-column:span 2}
+.board{flex:1;min-width:0;background:#858789;border:2px inset white;display:flex;align-items:center;justify-content:center;container-type:size;padding:5px}
+.board canvas{width:min(100cqw,150cqh);aspect-ratio:3/2;touch-action:none;cursor:crosshair;outline:1px solid #222}
+.colors{display:flex;gap:8px;align-items:center;padding:6px}
+.inkwell{height:36px;width:36px;border:3px ridge white;flex-shrink:0}
+.colors>div+div{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;flex:1;max-width:360px}
+.swatch{border:2px inset #fff;padding:0;min-height:21px}
+.tip{padding:4px 8px;border-top:2px groove white}
+@container(max-width:540px){
+ .paintmenu span{flex-basis:100%}.paintmenu{justify-content:center}
+ .pad{flex-direction:column-reverse}
+ .toolsXP{width:100%;grid-template-columns:repeat(8,1fr);overflow:visible}
+ .toolsXP select{padding:4px}
+ .swatch{min-height:27px}
+ .studio{min-height:420px}
+}
+.machine{padding:0 12px 12px}
+.dial{position:sticky;top:0;background:var(--paper);padding:10px 0 2px;box-shadow:0 2px 0 #ccc5e5}
+.dial>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dial>div+div{margin-top:10px;background:linear-gradient(100deg,#372574,#8151bd);padding:10px;color:white}
+.dial output{font:bold 23px monospace;min-width:60px;text-align:center;color:#fff4ab}
+.dial input{flex:1;cursor:pointer;accent-color:#ffc866}
+.dial p{font-size:14px;min-height:42px;margin:6px 0}
+.period .event{gap:9px;font-size:15px}
+.period small{margin-left:auto;font-size:13px;white-space:nowrap}
+@container(max-width:345px){
+ .period .event{font-size:14px;gap:5px}
+ .period img{width:28px;height:28px}
+ .dial h2{font-size:18px}
+}
+@media(max-height:500px){.dial{position:static}}
