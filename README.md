@@ -6,6 +6,8 @@ Send an MSN nudge, change your MySpace Top 8, or build a GeoCities homepage and 
 
 ## Visit the museum
 
+[Open DeadInternet on Cloudflare Pages](https://deadinternet-museum.pages.dev/)
+
 Download [the standalone HTML file](dist/index.html) using GitHub’s **Download raw file** button and open it in your browser. The museum runs offline without an account or installation.
 
 - Click or tap an icon to open an exhibit. **History** explains the period and links to sources. **Experience** takes you back to your session.
@@ -66,9 +68,16 @@ To use an existing browser, set `BROWSER_CHANNEL` to `chrome` or `BROWSER_PATH` 
 
 The shared window manager lives in `src/shell.js`. The catalog, history tabs and Time Machine live in `src/museum.js`.
 
-## Deploy
+## Deploy to Cloudflare Pages
 
-For Netlify, import the repository with the included `netlify.toml`. Netlify runs `node build.mjs` and publishes only `dist`. For a manual static deployment, upload the contents of `dist` with `index.html` at the root.
+The live museum uses Direct Upload. Pushing to GitHub alone does not publish an update.
+
+1. Run `node build.mjs` from the repository root.
+2. Check that `dist` contains both `index.html` and `_headers`. The latter sets the response headers on Cloudflare.
+3. In Cloudflare, open **Workers & Pages**, select `deadinternet-museum` and create a production deployment. Upload the `dist` folder, or a ZIP with both files at the archive root.
+4. Open [the live museum](https://deadinternet-museum.pages.dev/) and check the exhibits.
+
+The previous Netlify address is reserved for forwarding visitors. Keep its redirect separate from the Cloudflare files.
 
 ---
 
