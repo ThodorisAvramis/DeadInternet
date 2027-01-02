@@ -3,9 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#362677">
-<title>DeadInternet — Interactive Internet Museum</title>
+<title>DeadInternet — An Interactive Museum of the Early Internet</title>
 <meta name="description" content="Open an old chat window, explore Windows XP and browse a tiny web from 2003. Ten interactive exhibits in a pixel-art desktop.">
-<link rel="icon" id="favicon">
+<link rel="icon" type="image/svg+xml" href="./ghost.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deadinternet-museum.pages.dev/">
+<meta property="og:title" content="DeadInternet — The internet you remember is still here.">
+<meta property="og:description" content="Nudge a friend on MSN, draw in Paint and build a GeoCities page. Explore ten interactive exhibits on a pixel-art desktop.">
+<meta property="og:image" content="https://deadinternet-museum.pages.dev/museum.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Museum Explorer with ten vintage app icons on a purple pixel-art desktop">
+<meta name="twitter:card" content="summary_large_image">
 <style>*{box-sizing:border-box}
 :root{--ink:#221c3d;--face:#e5e1f4;--shade:#9288ae;--paper:#fbfaff;--blue:#5734b5;--bar:52px;color:var(--ink);font:16px Tahoma,Arial,sans-serif}
 html,body{margin:0;overflow:hidden;height:100%;background:#342562}
@@ -518,6 +527,53 @@ h1 svg{display:block;width:min(55cqw,500px)}
  .feedhead b,.reader footer{display:none}
  .entry{padding-left:17px}
 }
+
+/* Shared desktop controls and native modal cards */
+.card.up{color:var(--ink);width:min(418px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 26px);padding:4px;box-shadow:inset 2px 2px white,inset -2px -2px var(--shade),6px 6px #160e3966}
+.card::backdrop{background:#16093966}
+.card .title{cursor:default;background:linear-gradient(105deg,#4c32ae,#8460dd 65%,#b49afa)}
+.card-body{padding:18px 18px 12px;line-height:1.45}
+.card h2{font-size:21px;margin:0 0 14px}
+#tips{background:var(--paper);border:2px inset white;padding:12px}
+#tips p{position:relative;padding-left:44px;min-height:34px;margin:0 0 13px;align-content:center}
+#tips p:last-child{margin:0}
+#tips img{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+kbd{background:var(--face);border:1px solid var(--shade);border-bottom-width:2px;padding:1px 5px;font:bold 14px monospace}
+.card form{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.card button,.about-museum button,.failure button{min-width:94px;padding:7px 12px;font-weight:bold}
+.failure button{margin:4px}
+.danger{background:#ffc2cb}
+#tray #year{font:bold 16px monospace;color:#452598;gap:4px;padding:3px 8px;margin-right:4px;border-right:2px groove white}
+#tray #sound{gap:4px;font-size:13px}
+#sound[aria-pressed=true]{color:var(--blue);font-weight:bold}
+#popup{max-height:calc(100dvh - var(--bar) - env(safe-area-inset-bottom) - 10px)}
+.title .close span,.small-tip{display:none}
+:is(button,a,select,input,textarea,canvas[tabindex]):focus-visible{outline:2px dashed #362477;outline-offset:-3px;box-shadow:inset 0 0 0 4px #fff}
+.shortcut:focus-visible,.option:focus-visible,.metal:focus-visible,.swatch:focus-visible{outline:2px dashed white;box-shadow:inset 0 0 0 4px #211650}
+.win:focus-visible{outline:2px dashed #fff;outline-offset:-5px}
+@media(max-width:800px){#sound span{display:none}}
+@media(max-width:650px){
+ .wide-tip,.win:not(.current),#shortcuts[inert]{display:none}
+ .small-tip,.title .close span{display:inline}
+ .title .close{display:flex;gap:3px;width:74px;font-size:14px;font-weight:bold}
+ .title button{height:34px;min-width:34px}
+ .title{height:44px;touch-action:auto}
+ #tray #year{padding:3px 5px}
+ #tray #sound{min-width:36px}
+ #tasks{min-width:0}
+}
+@media(max-width:420px){#clock{display:none}}
+@media(max-width:370px){
+ .card-body{font-size:14px;padding:12px 8px 8px}
+ .card h2{font-size:18px}
+ .filebar .metal{padding-inline:3px}
+ #start{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.board{position:relative}
+.paint-cursor{pointer-events:none;position:absolute;transform:translate(-50%,-50%);width:11px;height:11px;border:1px solid black;outline:1px solid white;box-shadow:inset 0 0 0 1px white}
 </style>
 </head><body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -528,10 +584,28 @@ h1 svg{display:block;width:min(55cqw,500px)}
 <nav id="bar" aria-label="Taskbar">
 <button class="up" id="start" aria-expanded="false"></button>
 <div id="tasks"></div>
-<div id="tray"><button id="sound"></button><button id="full"></button><time id="clock"></time></div>
+<div id="tray"><button id="year"></button><button id="sound"></button><button id="full"></button><time id="clock"></time></div>
 </nav>
 <div id="popup" hidden></div>
 <div id="notice" role="status"></div>
+<dialog id="welcome" class="card up" aria-labelledby="welcome-title" aria-describedby="tips">
+<div class="title"><strong>DeadInternet OS</strong></div>
+<div class="card-body">
+<h2 id="welcome-title">Welcome to the museum!</h2>
+<div id="tips">
+<p><span class="wide-tip">Drag a title bar to move a window.</span><span class="small-tip">Open one app at a time. Use Close to go back.</span></p>
+<p>Press <kbd>Esc</kbd> or tap <b>−</b> to minimize. Reopen apps from the taskbar.</p>
+<p>Select the taskbar year to open the <b>Time Machine</b> and explore 1994–2019.</p>
+</div>
+<form method="dialog"><button class="up" autofocus>Got it</button></form>
+</div></dialog>
+<dialog id="confirm-reset" class="card up" aria-labelledby="reset-title" aria-describedby="reset-copy">
+<div class="title"><strong>DeadInternet OS</strong></div>
+<div class="card-body">
+<h2 id="reset-title">Reset the museum?</h2>
+<p id="reset-copy">This closes every window and clears your visits, settings and unsaved creations. Files on your device stay untouched.</p>
+<form method="dialog"><button class="up" autofocus value="cancel">Cancel</button><button class="up danger" value="reset">Reset museum</button></form>
+</div></dialog>
 <script>
 'use strict';
 const exhibits=[{"id":"msn","name":"MSN Messenger","years":"1999–2014","era":"2005","width":675,"height":526,"maker":"Microsoft","tag":"One nudge could shake a whole desktop.","story":"In 1999, MSN Messenger put a list of friends on the family PC. Signing in announced your arrival. Going “Away” could mean dinner, homework or a quiet plea for someone to ask where you were.","detail":"By the mid-2000s, a display name might contain a song lyric, a secret message and several emoticons. A nudge made the recipient’s conversation window shake. Try one on Alex.","end":"Renamed Windows Live Messenger in 2006, the service gave way to Skype in most markets in 2013. The last regional holdout, mainland China, closed in 2014.","links":[["The Guardian · The move to Skype","https://www.theguardian.com/technology/2013/jan/11/windows-messenger-close-march-microsoft"],["MSN Messenger · Release history","https://en.wikipedia.org/wiki/MSN_Messenger"]]},{"id":"xp","name":"Windows XP","years":"2001–2014","era":"2002","width":740,"height":555,"maker":"Microsoft","tag":"A green hill, a blue taskbar and a new Start.","story":"Windows XP brought home and business users onto the same Windows NT foundation. Microsoft celebrated its October 2001 retail launch in New York’s Times Square.","detail":"The bright Luna theme gave the Start menu two columns. Frequently used programs lived on the left, while documents and system tools lived on the right. Try opening My Documents from Start.","end":"Extended support for the standard desktop editions ended on April 8, 2014. That date marks the end of routine support. Plenty of machines kept running XP afterward.","links":[["Microsoft · Launch announcement","https://news.microsoft.com/source/2001/10/25/windows-xp-is-here/"],["Microsoft · Support dates","https://learn.microsoft.com/lifecycle/products/windows-xp"]]},{"id":"ie","name":"Internet Explorer 6","years":"2001–2006","era":"2003","width":760,"height":570,"maker":"Microsoft","tag":"A browser window for every page.","story":"Internet Explorer 6 shipped with Windows XP. In the years before built-in tabs arrived in IE7, following a handful of links could fill the taskbar with separate browser windows.","detail":"Personal homepages mixed tiled backgrounds, visitor counters and guestbooks. Follow a link from the local directory to find a tiny piece of that web. These pages are original tributes, written for the museum.","end":"The dates here mark IE6’s time as the current major release. IE7 succeeded it in 2006. Support continued on Windows XP through April 2014 and on some other systems beyond that.","links":[["Internet Explorer 6 · Version history","https://en.wikipedia.org/wiki/Internet_Explorer_6"],["Microsoft · XP lifecycle","https://learn.microsoft.com/lifecycle/products/windows-xp"]]},{"id":"skype","name":"Skype Classic","years":"2003–2018","era":"2011","width":710,"height":540,"maker":"Skype Technologies","tag":"“Can you hear me now?”","story":"Skype launched in 2003. Free computer-to-computer voice calls gave people a way to talk across borders without watching a long-distance phone bill climb.","detail":"The desktop contact list combined presence, chat and calling. By 2014 Skype had reached hundreds of millions of people. Try a simulated call to hear how it felt to wait for a friend to pick up, with sound effects enabled.","end":"Support for the classic version 7 desktop client ended in 2018 as Microsoft moved users to version 8. The wider consumer Skype service retired on May 5, 2025.","links":[["The Register · Classic client","https://www.theregister.com/software/2018/11/02/in-memoriam-see-you-in-valhalla-skype-classic-version-8-can-never-replace-you/512934"],["Microsoft · Skype retirement","https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know"]]},{"id":"plus","name":"Google+","years":"2011–2019","era":"2012","width":730,"height":565,"maker":"Google","tag":"Who belongs in your Circles?","story":"Google+ launched in 2011 with an idea borrowed from everyday life. Your classmates, family and closest friends might all know you, but each group saw a different side of you.","detail":"Circles let people choose who could see a post. The +1 button marked a favorite. A year after launch, Google said more than 250 million people had upgraded to Google+. That count included people who rarely visited.","end":"Google cited low use and the difficulty of maintaining the service. After discovering a second API bug, it moved the consumer shutdown forward to April 2019.","links":[["Google · The first year","https://blog.google/products-and-platforms/products/google-plus/1/"],["Google · Shutdown announcement","https://blog.google/innovation-and-ai/technology/safety-security/expediting-changes-google-plus/"]]},{"id":"amp","name":"Winamp","years":"1997–2013","era":"2002","width":604,"height":575,"maker":"Nullsoft","tag":"A stereo small enough to fit beside your chat window.","story":"The first Winamp appeared in 1997. As MP3 collections grew, listeners built playlists from files on their own hard drives. A compact player, an equalizer and a playlist could sit next to each other on a crowded desktop.","detail":"Fans drew replacement graphics called skins. The same buttons could look like studio gear, a game console or a bright pink toy. Try the three skins here, then load some audio from your device.","end":"The dates cover the original Nullsoft and AOL era. AOL announced a shutdown in 2013, but Radionomy bought Winamp in 2014. The player survived the announcement.","links":[["Winamp · Version history","https://en.wikipedia.org/wiki/Winamp"],["Ars Technica · The acquisition","https://arstechnica.com/information-technology/2014/01/winamps-new-owner-has-big-plans-for-mobile-even-car-audio-systems/"]]},{"id":"paint","name":"Paint Classic","years":"2001–2009","era":"2002","width":716,"height":609,"maker":"Microsoft","tag":"One pixel at a time.","story":"The little toolbox at the side of Paint was a first art studio for many Windows users. On Windows XP, picking a pencil and a color was enough to start making avatars and tiny web graphics.","detail":"Try outlining a shape and filling it with the bucket. A single missing pixel lets the color spill out. This museum adds a shortcut to send your picture to the other exhibits.","end":"These dates describe the XP-style interface. Windows 7 introduced the ribbon in 2009, replacing the familiar menus and tool area. Paint itself continued.","links":[["Microsoft · Windows XP launch","https://news.microsoft.com/source/2001/10/25/windows-xp-is-here/"],["Windows 7 Step by Step · Paint and the ribbon (PDF)","https://download.microsoft.com/download/9/a/3/9a36304d-cb64-427e-a184-4ed1bb556712/win7_sbs_earlycontent_ch1.pdf#page=33"]]},{"id":"geo","name":"GeoCities","years":"1994–2009","era":"1999","width":756,"height":590,"maker":"Beverly Hills Internet / Yahoo!","tag":"An address in a neighborhood of strangers.","story":"GeoCities began as Beverly Hills Internet in 1994. Its neighborhoods grouped personal homepages by interest. Fans, hobbyists and first-time authors could set up a little corner of the web and link to their neighbors.","detail":"A small visitor counter made it feel real when somebody dropped by. In this recreation you can pick a neighborhood, decorate your page and visit it through Internet Explorer. The counter records visits inside this session.","end":"Yahoo bought GeoCities in 1999. The main English-language service closed in October 2009 and preservation groups raced to save millions of pages. GeoCities Japan lasted until March 2019.","links":[["Computer History Museum · Deleted City","https://computerhistory.org/exhibits/deleted-city/"],["Archive Team · GeoCities Japan","https://wiki.archiveteam.org/index.php/GeoCities_Japan"]]},{"id":"space","name":"MySpace","years":"2003–2013","era":"2006","width":768,"height":604,"maker":"MySpace","tag":"Your best friends, in public order.","story":"MySpace launched in 2003. Its profile pages gave people room to experiment with HTML, backgrounds, photos and music. By 2006 it had become one of the most visited destinations on the American web.","detail":"Putting eight people at the top of a friends list made private friendships very public. Swap two people on your own page. Imagine explaining the change at school tomorrow.","end":"The dates mark the classic profile era. By 2013, after changes in ownership and competition from Facebook, Myspace had been rebuilt around music discovery. The old profile layout gave way to a different experience.","links":[["IEEE Technology Navigator · MySpace","https://technav.ieee.org/topic/myspace/"],["TechRadar · The 2013 redesign","https://www.techradar.com/news/internet/new-myspace-unveiled-ahead-of-2013-launch-1113083"]]},{"id":"reader","name":"Google Reader","years":"2005–2013","era":"2008","width":754,"height":557,"maker":"Google","tag":"Your morning paper, assembled one blog at a time.","story":"Reader launched in 2005. Sites published small files called feeds, usually in RSS or Atom format. Reader collected new posts from the feeds you chose, so a dozen favorite blogs could share a single inbox.","detail":"Some people worked through hundreds of posts using just a keyboard. Open an article here and use J and K to move through the feed. Press S to star one for later. The sample blogs were written for this museum.","end":"Google shut Reader down on July 1, 2013. It cited declining use and a decision to focus on fewer products. The open feed formats lived on in other readers.","links":[["Google Reader Blog · Retirement","https://googlereader.blogspot.com/2013/03/powering-down-google-reader.html"],["Google Operating System · Keyboard navigation","https://googlesystem.blogspot.com/2007/02/navigating-google-reader.html"]]}];
@@ -767,22 +841,66 @@ function el(tag,cls='',html=''){
  const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const settings={theme:0,sound:false,scan:false,visited:[]};
-try{Object.assign(settings,JSON.parse(localStorage.getItem('di.prefs.v1')))}catch{}
-if(!palettes[settings.theme])settings.theme=0;
-settings.visited=exhibits.filter(e=>Array.isArray(settings.visited)&&settings.visited.includes(e.id)).map(e=>e.id);
-function save(){try{localStorage.setItem('di.prefs.v1',JSON.stringify(settings))}catch{notify('Changes last for this session only.')}}
+const narrow=matchMedia('(max-width: 650px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const prefKey='di.prefs.v1',settings={theme:0,sound:false,scan:false,visited:[],welcomed:false};
+let storageWarning=false,selectedYear=2005;
+try{
+ const prefs=JSON.parse(localStorage.getItem(prefKey))||{};
+ for(const key of ['sound','scan','list','welcomed'])if(typeof prefs[key]==='boolean')settings[key]=prefs[key];
+ if(Number.isInteger(prefs.theme)&&palettes[prefs.theme])settings.theme=prefs.theme;
+ if(Array.isArray(prefs.visited))settings.visited=exhibits.filter(e=>prefs.visited.includes(e.id)).map(e=>e.id)
+}catch{/* Storage may be disabled or contain a damaged preference record. */}
+function save(){
+ try{localStorage.setItem(prefKey,JSON.stringify(settings))}
+ catch{if(!storageWarning)notify('Changes last for this session only.');storageWarning=true}
+}
+function welcome(){
+ const card=$('#welcome');
+ $('.title',card).insertAdjacentHTML('afterbegin',icon('ghost',26));
+ const tips=card.querySelectorAll('#tips p');
+ ['computer','museum','timeline'].forEach((id,i)=>tips[i].insertAdjacentHTML('afterbegin',icon(id,32)));
+ card.onclose=()=>{settings.welcomed=true;save();$('.tile',active.node)?.focus({preventScroll:true})};
+ if(!settings.welcomed)card.showModal()
+}
+function confirmReset(){
+ const card=$('#confirm-reset');
+ card.returnValue='';
+ card.onclose=()=>{
+ if(card.returnValue!=='reset')return;
+ try{localStorage.removeItem(prefKey)}
+ catch{
+ // If reads also fail, this visit has no accessible persistent state.
+ try{if(localStorage.getItem(prefKey))return notify('Cannot clear saved settings. Reset cancelled.')}catch{}
+ }
+ location.reload()
+ };
+ card.showModal()
+}
+function yearButton(){
+ const b=$('#year');
+ b.innerHTML=icon('timeline',24)+selectedYear;
+ tooltip(b,'Time Machine · Explore '+selectedYear)
+}
 function notify(msg){const n=$('#notice');n.textContent=msg;n.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.classList.remove('show'),2500)}
 function tone(hz=560,duration=.08){
  if(!settings.sound||!window.AudioContext)return;
- context??=new AudioContext();if(context.state==='suspended')context.resume();
+ try{
+ context??=new AudioContext();if(context.state==='suspended')context.resume().catch(()=>{});
  const o=context.createOscillator(),v=context.createGain();
  o.type='triangle';o.frequency.value=hz;o.connect(v);v.connect(context.destination);
  v.gain.setValueAtTime(.055,context.currentTime);v.gain.exponentialRampToValueAtTime(.0001,context.currentTime+duration);
  o.start();o.stop(context.currentTime+duration)
+ }catch{notify('Sound effects are unavailable.')}
 }
 function tooltip(b,t){b.title=t;b.setAttribute('aria-label',t)}
-function button(text,run,cls='up'){const b=el('button',cls,text);b.onclick=run;return b}
+function button(text,run,cls='up'){
+ const b=el('button',cls,text);
+ b.onclick=event=>{
+ const w=b.closest('.win')?.ownerWindow;
+ return w?.guard?w.guard(run)(event):run(event)
+ };
+ return b
+}
 function dismiss(){popup.hidden=true;menuAnchor?.setAttribute('aria-expanded','false');menuAnchor=null}
 function menu(anchor,items,start=false){
  if(menuAnchor===anchor)return dismiss();
@@ -792,7 +910,7 @@ function menu(anchor,items,start=false){
  for(const item of items){
  if(!item){popup.append(el('hr'));continue}
  const [name,fn,id]=item;
- const b=button((id?icon(id,26):'')+name,()=>{dismiss();fn()},'option');popup.append(b)
+ const b=button((id?icon(id,26):'')+name,()=>{dismiss();anchor.focus({preventScroll:true});fn()},'option');popup.append(b)
  }
  const r=anchor.getBoundingClientRect();
  popup.style.left=Math.max(2,Math.min(innerWidth-popup.offsetWidth-3,r.x))+'px';
@@ -801,6 +919,7 @@ function menu(anchor,items,start=false){
 }
 document.addEventListener('pointerdown',e=>{if(!popup.contains(e.target)&&!menuAnchor?.contains(e.target))dismiss()},true);
 document.addEventListener('keydown',e=>{
+ if($('dialog[open]')||e.defaultPrevented)return;
  if(e.key==='Escape'){
  if(menuAnchor){menuAnchor.focus();dismiss()}
  else if(active){let task=active.task;minimize(active);task.focus({preventScroll:true})}
@@ -808,7 +927,10 @@ document.addEventListener('keydown',e=>{
  if(menuAnchor&&['ArrowDown','ArrowUp'].includes(e.key)){
  const list=[...popup.querySelectorAll('button')];list[(list.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus();e.preventDefault()
  }
- if(menuAnchor&&e.key==='Tab')dismiss()
+ if(menuAnchor&&e.key==='Tab'){
+ const items=popup.querySelectorAll('button');
+ if(document.activeElement===(e.shiftKey?items[0]:items[items.length-1])){menuAnchor.focus();dismiss()}
+ }
 });
 function bound(n,hi){return Math.max(0,Math.min(hi,n))}
 function layout(w){
@@ -817,31 +939,43 @@ function layout(w){
  w.x=bound(w.x,W-width);w.y=bound(w.y,H-height);
  Object.assign(w.node.style,{left:w.x+'px',top:w.y+'px',width:width+'px',height:height+'px'});
 }
-function focusWin(w){
+function singleApp(){
+ $('#shortcuts').inert=narrow.matches&&!!active;
+ for(const w of windows.values())w.node.inert=narrow.matches&&w!==active
+}
+function focusWin(w,focus=true){
  if(active&&active!==w){active.node.classList.remove('current');active.task.setAttribute('aria-pressed','false')}
  w.node.hidden=false;active=w;w.node.classList.add('current');w.node.style.zIndex=++topZ;w.task.setAttribute('aria-pressed','true');
+ singleApp();if(focus)w.node.focus({preventScroll:true});
  if(w.task.offsetLeft+w.task.offsetWidth>tasks.scrollLeft+tasks.clientWidth||w.task.offsetLeft<tasks.scrollLeft)w.task.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function deactivate(w){
  if(active!==w)return;
  active=null;w.task.setAttribute('aria-pressed','false');
  w.node.classList.remove('current');const next=[...windows.values()].filter(i=>!i.node.hidden&&i!==w).sort((a,b)=>b.node.style.zIndex-a.node.style.zIndex)[0];
- if(next)focusWin(next)
+ if(next)focusWin(next);else singleApp();
+ if(w.opener?.isConnected&&!w.opener.closest('[hidden],[inert]')&&(!next||next.node.contains(w.opener)))w.opener.focus({preventScroll:true});
+ else if(!next)$('#start').focus()
 }
 function minimize(w){w.node.hidden=true;deactivate(w)}
+function dispose(w){
+ const cleanup=w.cleanup;w.cleanup=null;
+ try{cleanup?.()}catch(error){console.error('Closing '+w.title,error)}
+}
 function closeWin(w){
- w.cleanup?.();w.node.remove();w.task.remove();windows.delete(w.id);deactivate(w);tone(300)
+ w.instance=null;dispose(w);w.node.remove();w.task.remove();windows.delete(w.id);deactivate(w);tone(300)
 }
 function maximize(w){
+ if(narrow.matches)return;
  const on=w.node.classList.toggle('max');tooltip(w.max,on?'Restore':'Maximize');w.max.classList.toggle('restore',on);layout(w)
 }
 function move(w,handle,resize=false){
  handle.onpointerdown=e=>{
- if(e.button!==0||e.target.closest('button')||w.node.classList.contains('max')||matchMedia('(max-width: 650px)').matches)return;
+ if(e.button!==0||e.target.closest('button')||w.node.classList.contains('max')||narrow.matches)return;
  e.preventDefault();handle.setPointerCapture(e.pointerId);
  const x=e.clientX,y=e.clientY,x0=w.x,y0=w.y,W=w.node.offsetWidth,H=w.node.offsetHeight;
  handle.onpointermove=m=>{
- if(!handle.hasPointerCapture(m.pointerId))return;
+ if(narrow.matches||!handle.hasPointerCapture(m.pointerId))return;
  let dx=m.clientX-x,dy=m.clientY-y;
  if(resize){w.width=Math.min(desk.clientWidth-x0,Math.max(w.id==='museum'?380:330,W+dx));w.height=Math.min(desk.clientHeight-y0,Math.max(280,H+dy))}
  else{w.x=x0+dx;w.y=y0+dy}
@@ -853,30 +987,31 @@ function move(w,handle,resize=false){
 function createWindow(id,title,width,height){
  const offset=desk.clientWidth-width>160&&desk.clientHeight-height>130?(windows.size%4)*22:0;
  const node=el('section','win '+id);
- node.tabIndex=-1;node.setAttribute('aria-label',title);
- const head=el('header','title',icon(id,24)+'<strong>'+title+'</strong>');
- const task=button(icon(id,24)+'<span>'+title+'</span>',()=>active===w?minimize(w):focusWin(w),'up task');
+ node.tabIndex=-1;node.setAttribute('role','dialog');node.setAttribute('aria-label',title);
+ const head=el('header','title',icon(id==='about'?'ghost':id,24)+'<strong>'+title+'</strong>');
+ const task=button(icon(id==='about'?'ghost':id,24)+'<span>'+title+'</span>',()=>active===w?minimize(w):focusWin(w),'up task');
  tooltip(task,title);tasks.append(task);
  const body=el('div','body');
- const w={id,title,node,task,body,width,height,x:(desk.clientWidth-width)/2+offset,y:(desk.clientHeight-height)/2+offset};
+ const w={opener:document.activeElement,id,title,node,task,body,width,height,x:(desk.clientWidth-width)/2+offset,y:(desk.clientHeight-height)/2+offset};
+ node.ownerWindow=w;
  for(let [label,cls,fn] of [['Minimize','min',minimize],['Maximize','expand',maximize],['Close','close',closeWin]]){
- const b=button('<i></i>',()=>fn(w),'up '+cls);tooltip(b,label);head.append(b);if(cls==='expand')w.max=b
+ const b=button('<i></i>'+(cls==='close'?'<span>Close</span>':''),()=>fn(w),'up '+cls);tooltip(b,label);head.append(b);if(cls==='expand')w.max=b
  }
  head.ondblclick=e=>{if(!e.target.closest('button'))maximize(w)};
  const grip=el('div','grip');node.append(head,body,grip);
  node.addEventListener('pointerdown',()=>{if(active!==w)focusWin(w)},true);
- node.onfocusin=()=>{if(active!==w)focusWin(w)};
+ node.onfocusin=()=>{if(active!==w)focusWin(w,false)};
  $('#windows').append(node);windows.set(id,w);layout(w);focusWin(w);move(w,head);move(w,grip,true);
  return w
 }
-function launch(id,mode='experience'){
+function launch(id,mode='experience',silent=false){
  dismiss();
  let w=windows.get(id);const exhibit=exhibits.find(e=>e.id===id);
  if(w){focusWin(w);if(exhibit)w.switch(mode);w.node.focus({preventScroll:true});return w}
- tone();
+ if(!silent)tone();
  if(exhibit){
  w=createWindow(id,exhibit.name,exhibit.width,exhibit.height);
- exhibitWindow(w,exhibit,mode)
+ mountExhibit(w,exhibit,mode)
  }else{
  const [name,width,height,draw]=utilities[id];
  w=createWindow(id,name,width,height);draw(w)
@@ -887,7 +1022,7 @@ function paint(){
  landscape($('#sky'),settings.theme);document.body.classList.toggle('scan',settings.scan)
 }
 function tray(){
- let s=$('#sound'),f=$('#full');s.innerHTML=icon(settings.sound?'audio':'silent');
+ let s=$('#sound'),f=$('#full');s.innerHTML=icon(settings.sound?'audio':'silent')+'<span>'+(settings.sound?'Mute effects':'Effects off')+'</span>';
  tooltip(s,settings.sound?'Mute sound effects':'Enable sound effects');s.setAttribute('aria-pressed',String(settings.sound));
  f.innerHTML=icon('full');tooltip(f,document.fullscreenElement?'Exit full screen':'Full screen');f.hidden=!document.fullscreenEnabled
 }
@@ -904,9 +1039,10 @@ function setupDesktop(){
  const b=button(icon(id,48)+'<span>'+label+'</span>',()=>launch(id),'shortcut '+id);
  $('#shortcuts').append(b)
  }
+ yearButton();$('#year').onclick=()=>launch('timeline').jump();
  const start=$('#start');start.innerHTML=icon('ghost',30)+' Start';
  start.onclick=()=>menu(start,[
- ['Museum Explorer',()=>launch('museum'),'museum'],['Time Machine',()=>launch('timeline'),'timeline'],['Surprise me',surprise,'ghost'],null,
+ ['Museum Explorer',()=>launch('museum'),'museum'],['Time Machine',()=>launch('timeline'),'timeline'],['About / Reset museum',()=>launch('about'),'ghost'],['Surprise me',surprise,'ghost'],null,
  ...exhibits.map(e=>[e.name,()=>launch(e.id),e.id]),null,
  ['Wallpapers',()=>launch('display'),'display'],['Read Me',()=>launch('readme'),'readme'],['Recycle Bin',()=>launch('bin'),'bin'],
  ['Show desktop',()=>{for(const w of windows.values())minimize(w)},'computer']
@@ -914,14 +1050,18 @@ function setupDesktop(){
  $('#sound').onclick=()=>{settings.sound=!settings.sound;save();tray();tone();notify(settings.sound?'Sound effects on':'Sound effects muted')};
  $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Full screen is unavailable here.')}};
  document.addEventListener('fullscreenchange',tray);
- window.addEventListener('resize',()=>{dismiss();paint();for(const w of windows.values())layout(w)});
- clock();setInterval(clock,1000);tray();paint();launch('museum')
+ window.addEventListener('resize',()=>{dismiss();singleApp();paint();for(const w of windows.values())layout(w)});
+ clock();setInterval(clock,1000);tray();paint();launch('museum','experience',true);welcome()
 }
 
 function progress(){
  const n=settings.visited.length,total=exhibits.length;
  document.querySelectorAll('.progress').forEach(p=>{p.innerHTML='<span>'+n+' of '+total+' explored</span><i>'+exhibits.map((e,i)=>'<b class="'+(i<n?'filled':'')+'"></b>').join('')+'</i>'});
- document.querySelectorAll('[data-app]').forEach(b=>b.classList.toggle('seen',settings.visited.includes(b.dataset.app)))
+ document.querySelectorAll('[data-app]').forEach(b=>{
+ const seen=settings.visited.includes(b.dataset.app);
+ b.classList.toggle('seen',seen);
+ b.setAttribute('aria-description',seen?'Visited':'Not yet visited')
+ })
 }
 function museum(w){
  const m=w.body;
@@ -943,16 +1083,38 @@ function museum(w){
  const items=[
  ['File',[['Surprise me',surprise],['Time machine',()=>launch('timeline')],['Minimize',()=>minimize(w)],['Close',()=>closeWin(w)]]],
  ['View',[['Large icons',()=>view(false)],['List',()=>view(true)],null,['Wallpapers',()=>launch('display')]]],
- ['Help',[['Read Me',()=>launch('readme')],['About DeadInternet',()=>launch('readme').about()]]]
+ ['Help',[['Read Me',()=>launch('readme')],['About DeadInternet',()=>launch('about')]]]
  ];
  for(let [name,opts] of items){
- const b=button(name,()=>menu(b,opts),'menuitem');bar.append(b)
+ const b=button(name,()=>menu(b,opts),'menuitem');b.setAttribute('aria-expanded','false');bar.append(b)
  }
  for(let e of exhibits){
  const b=button(icon(e.id,72)+'<span>'+e.name+'</span><small>'+e.years+'</small>',()=>launch(e.id),'tile');
  b.dataset.app=e.id;tooltip(b,'Open '+e.name);collection.append(b)
  }
  view(settings.list??(innerWidth<=500),false);progress()
+}
+// Scope failures and cleanup to the exhibit that owns the callback.
+function mountExhibit(w,e,mode){
+ const token={};w.instance=token;
+ function fail(error){
+ if(w.instance!==token||!w.node.isConnected)return;
+ w.instance=null;console.error(e.name,error);dispose(w);
+ w.guard=null;w.receive=w.target=w.go=null;
+ const page=el('div','paper failure','<h2 role="alert">This window stopped responding.</h2><p>The rest of the museum is still open. Try starting '+esc(e.name)+' again.</p>');
+ const retry=button('Try again',()=>{w.body.replaceChildren();mountExhibit(w,e,'experience');if(w.instance)w.node.focus()});
+ page.append(retry,button('Back to Museum',()=>{closeWin(w);launch('museum')}));
+ w.body.replaceChildren(page);w.switch=()=>{};
+ if(w===active)retry.focus()
+ }
+ w.guard=fn=>(...args)=>{
+ if(w.instance!==token)return;
+ try{
+ const result=fn(...args);
+ return result?.then?Promise.resolve(result).catch(fail):result
+ }catch(error){fail(error)}
+ };
+ w.guard(exhibitWindow)(w,e,mode)
 }
 function exhibitWindow(w,e,mode){
  const tabs=el('div','tabs');
@@ -961,13 +1123,14 @@ function exhibitWindow(w,e,mode){
  const a=button('Experience',()=>w.switch('experience'),'tab'),b=button('History',()=>w.switch('history'),'tab');
  tabs.append(a,b,el('span','stamp',e.era+' · Simulation'));
  w.body.append(tabs,exp,history);
- w.switch=which=>{
+ w.switch=w.guard(which=>{
  let hist=which==='history';exp.hidden=hist;history.hidden=!hist;
  a.setAttribute('aria-pressed',String(!hist));b.setAttribute('aria-pressed',String(hist));
- if(!hist&&!exp.hasChildNodes())experiences[e.id](exp,w,e)
- };
- w.switch(mode);
+ if(!hist&&!exp.hasChildNodes())experiences[e.id](exp,w,e);
+ if(!w.instance)return;
  if(!settings.visited.includes(e.id)){settings.visited.push(e.id);save();progress()}
+ });
+ w.switch(mode);
 }
 function timeline(w){
  const doc=el('div','paper');
@@ -977,6 +1140,7 @@ function timeline(w){
  const sorted=exhibits.slice().sort((a,b)=>parseInt(a.years)-parseInt(b.years));
  function render(all){
  const now=+slider.value;
+ selectedYear=now;yearButton();
  year.textContent=all?'All':String(now);
  reset.setAttribute('aria-pressed',String(all));
  const hits=sorted.filter(e=>all||(parseInt(e.years)<=now&&now<=Number(e.years.slice(-4))));
@@ -990,6 +1154,8 @@ function timeline(w){
  }
  reset.onclick=()=>render(true);slider.oninput=()=>render(false);
  slider.onclick=()=>{if(reset.getAttribute('aria-pressed')==='true')render(false)};
+ slider.value=selectedYear;
+ w.jump=()=>{render(false);slider.focus()};
  render(true);w.body.append(doc)
 }
 function display(w){
@@ -1006,9 +1172,15 @@ function display(w){
 }
 function readme(w){
  const doc=el('div','paper');
- doc.innerHTML='<h2>Welcome to DeadInternet</h2><p>Open an exhibit with a single click or tap. Try the controls in Experience, or choose History to see how each product came and went.</p><h3>Take a tour</h3><p>Open Time Machine from Start and move the slider from 1994 to 2019. Dates in the museum refer to the era or product described in each History tab.</p><p>Draw something in Paint Classic and use it in MSN. Create a GeoCities page and visit it in Internet Explorer. Play your own audio in Winamp while you read the morning feeds in Google Reader.</p><h3>Desktop shortcuts</h3><p>Drag a title bar to move a window. Drag the striped corner to resize it. Double-click the title bar to maximize. Press Esc to minimize. Use Start to reopen anything.</p><p>On small screens, windows fill the desktop. Use the taskbar to switch between them.</p><h3 id="about">About the museum</h3><p>DeadInternet OS 1.1 is an independent, unofficial museum. These illustrated simulations capture selected features. All contacts, profiles and messages are fictional. Calls use no microphone or camera.</p><p>Your preferences and explored exhibits stay in this browser. Chats and posts disappear when their exhibit closes. Shared artwork and your GeoCities page stay in memory until you reload. Your Winamp files never leave your device. The history links open external sources. Product names and marks belong to their owners.</p>';
+ doc.innerHTML='<h2>Welcome to DeadInternet</h2><p>Open an exhibit with a single click or tap. Try the controls in Experience, or choose History to see how each product came and went.</p><h3>Take a tour</h3><p>Click the taskbar year or open Time Machine from Start and move the slider from 1994 to 2019. Dates in the museum refer to the era or product described in each History tab.</p><p>Draw something in Paint Classic and use it in MSN. Create a GeoCities page and visit it in Internet Explorer. Play your own audio in Winamp while you read the morning feeds in Google Reader.</p><h3>Desktop shortcuts</h3><p>Drag a title bar to move a window. Drag the striped corner to resize it. Double-click the title bar to maximize. Press Esc to minimize. Use Start to reopen anything.</p><p>On small screens, windows fill the desktop. Use the taskbar to switch between them. In Paint, focus the canvas and use the arrows to move. Shift moves ten pixels. Space starts or finishes a stroke.</p><h3 id="about">About the museum</h3><p>DeadInternet OS 1.2 is an independent, unofficial museum. These illustrated simulations capture selected features. All contacts, profiles and messages are fictional. Calls use no microphone or camera.</p><p>Your preferences and explored exhibits stay in this browser. Chats and posts disappear when their exhibit closes. Shared artwork and your GeoCities page stay in memory until you reload. Your Winamp files never leave your device. The history links open external sources. Product names and marks belong to their owners.</p>';
  doc.append(button('Reset exploration progress',()=>{settings.visited=[];save();progress();notify('Exploration progress cleared.')}));
  w.body.append(doc);w.about=()=>{doc.scrollTop=$('#about',doc).offsetTop}
+}
+function about(w){
+ const doc=el('div','paper about-museum');
+ doc.innerHTML='<h2>About DeadInternet</h2><p><strong>The internet you remember is still here.</strong></p><p>We built this museum for the little things you remember doing. Send a nudge, change your desktop or draw a picture with the mouse. Each exhibit is an unofficial simulation with fictional people.</p><h3>What stays here?</h3><p>This browser remembers your settings, welcome tip and visited exhibits when storage is available. Chats and posts vanish when you close their windows. Shared drawings and your GeoCities page last until reload.</p><p>No accounts, analytics or tracking. Audio files stay on your device. Calls use no camera or microphone. History links open external websites.</p>';
+ doc.append(button('Reset museum',confirmReset,'up danger'));
+ w.body.append(doc)
 }
 function bin(w){
  const doc=el('div','paper');doc.innerHTML='<h2>Recycle Bin</h2><p>1 forgotten file</p>';
@@ -1016,6 +1188,7 @@ function bin(w){
  w.body.append(doc)
 }
 const utilities={
+ about:['About / Reset museum',525,510,about],
  museum:['Museum Explorer',824,580,museum],
  timeline:['Time Machine',502,538,timeline],
  display:['Wallpapers',480,480,display],
@@ -1053,12 +1226,12 @@ function chat(root,w,e){
  const b=button(icon(id,32),()=>{next=sprite(id);mark()},'up');tooltip(b,'Picture: '+id);b.type='button';$('.portraits',form).append(b)
  }
  function mark(){form.querySelectorAll('.portraits button').forEach(b=>b.setAttribute('aria-pressed',String($('img',b).src===next)))}
- const cancel=button('Cancel',()=>form.remove());cancel.type='button';$('.msnactions',form).append(cancel);
- form.onsubmit=event=>{event.preventDefault();alias=inputs[0].value.trim()||'Guest';name.textContent=alias;tag.textContent=inputs[1].value.trim();image.src=next;form.remove();render()};
+ const cancel=button('Cancel',()=>{form.remove();edit.focus()});cancel.type='button';$('.msnactions',form).append(cancel);
+ form.onsubmit=w.guard(event=>{event.preventDefault();alias=inputs[0].value.trim()||'Guest';name.textContent=alias;tag.textContent=inputs[1].value.trim();image.src=next;form.remove();render();edit.focus()});
  mark();pane.append(form);inputs[0].focus()
  },'editmsn');
  const tag=el('div','msntag');card.append(edit,tag);
- w.receive=url=>{$('.msnedit',pane)?.remove();image.src=url};
+ w.receive=w.guard(url=>{$('.msnedit',pane)?.remove();image.src=url});
  }
  function avatar(i){return '<span class="avatar a'+i+'">'+people[i][0][0]+'</span>'}
  function render(){
@@ -1080,35 +1253,37 @@ function chat(root,w,e){
  list.children[i].classList.remove('unread');
  peer.innerHTML=avatar(i)+'<div><strong>'+esc(people[i][0])+'</strong><small>'+people[i][1]+'</small></div>';
  if(skype)peer.append(button('Call',call,'phone'));
- input.value=drafts[i];input.placeholder=people[i][1]==='Away'?'Leave a message':'Type a message';render()
+ input.value=drafts[i];input.placeholder=people[i][1]==='Away'?'Leave a message':skype?'Say hi or try a call':'Say hi or send a nudge';render()
  }
  people.forEach(([name,status],i)=>list.append(button('<i class="'+status+'"></i>'+esc(name),()=>choose(i),'contact')));
- function stop(){clearInterval(callTimer);$('.call',pane)?.remove();$('.talk',pane).inert=false;$('aside',pane).inert=false}
+ function stop(){clearInterval(callTimer);$('.call',pane)?.remove();$('.talk',pane).inert=false;$('aside',pane).inert=false;if(active===w)$('.peer .phone',pane)?.focus()}
  function call(){
  const panel=el('div','call');
+ let muted=false;
+ function ring(...args){if(!muted)tone(...args)}
  const started=Date.now();
  panel.innerHTML=avatar(selected)+'<h2>'+esc(people[selected][0])+'</h2><p aria-live="polite">Calling…</p><small>Simulation only · No microphone access</small>';
  const end=button('End call',()=>{
  const seconds=Math.max(0,Math.floor((Date.now()-started)/1000)-3);
- stop();tone(290);add(selected,'',seconds?'Call ended · '+seconds+'s':'Call cancelled')
+ stop();ring(290);add(selected,'',seconds?'Call ended · '+seconds+'s':'Call cancelled')
  },'hang');
- const mute=button('Mute',()=>{let on=mute.textContent==='Mute';mute.textContent=on?'Unmute':'Mute';mute.setAttribute('aria-pressed',String(on))},'phone');
- panel.append(el('div','actions'));$('.actions',panel).append(mute,end);
- $('.talk',pane).inert=true;$('aside',pane).inert=true;pane.append(panel);end.focus();tone(460,.34);
- callTimer=setInterval(()=>{
+ const mute=button('Mute',()=>{muted=!muted;mute.textContent=muted?'Unmute':'Mute';mute.setAttribute('aria-pressed',String(muted))},'phone');
+ mute.setAttribute('aria-pressed','false');panel.append(el('div','actions'));$('.actions',panel).append(mute,end);
+ $('.talk',pane).inert=true;$('aside',pane).inert=true;pane.append(panel);end.focus();ring(460,.34);
+ callTimer=setInterval(w.guard(()=>{
  let t=Math.floor((Date.now()-started)/1000);
- if(t<3){tone(460,.34);return}
+ if(t<3){ring(460,.34);return}
  if(people[selected][1]==='Away'){stop();add(selected,'','No answer. Please try again later.');return}
- if(t===3)tone(650);t-=3;
+ if(t===3)ring(650);t-=3;
  $('p',panel).textContent='Connected · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
- },1000)
+ }),1000)
  }
  if(!skype){
  const nudge=button('Nudge',()=>{
  add(selected,'','You sent a nudge!');tone(350,.14);
  const i=selected;
- if(i!==2)replyTimers.push(setTimeout(()=>add(i,people[i][0],'hey! I’m right here :D'),650));
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ if(i!==2)replyTimers.push(setTimeout(w.guard(()=>add(i,people[i][0],'hey! I’m right here :D')),650));
+ if(!reduced.matches)
  w.node.animate([0,-6,6,-5,5,-4,4,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:340})
  },'up');nudge.type='button';tools.append(nudge)
  }
@@ -1116,14 +1291,14 @@ function chat(root,w,e){
  const b=button(face,()=>{if(input.value.length+face.length>input.maxLength)return;input.setRangeText(face,input.selectionStart,input.selectionEnd,'end');input.focus()},'face');
  b.type='button';tooltip(b,'Insert '+face);tools.append(b)
  }
- $('form',pane).onsubmit=event=>{
- event.preventDefault();let msg=input.value.trim();if(!msg)return;
+ $('form',pane).onsubmit=w.guard(event=>{
+ event.preventDefault();let msg=input.value.trim();if(!msg){input.focus();return notify(skype?'Type a message or try a call.':'Type something first, or send a nudge!')}
  const i=selected;add(i,'You',msg);input.value='';input.focus();tone(700);
  if(people[i][3]){
  const answer=logs[i].filter(r=>r[0]==='You').length===1?people[i][3]:[':)','haha','hang on a sec!'][logs[i].length%3];
- replyTimers.push(setTimeout(()=>{add(i,people[i][0],answer);if(!w.node.hidden)tone(810)},750))
+ replyTimers.push(setTimeout(w.guard(()=>{add(i,people[i][0],answer);if(!w.node.hidden)tone(810)}),750))
  }
- };
+ });
  w.cleanup=()=>{clearInterval(callTimer);replyTimers.forEach(clearTimeout)};
  choose(0)
 }
@@ -1134,22 +1309,25 @@ function xpDesktop(root,w){
  const tray=el('div','xpstart'),child=el('div','child');
  screen.append(icons,child,tray);pane.append(screen,bar);root.append(pane);
  let note='To do:\n- Finish the science project\n- Pick a new desktop background\n- Meet Alex on MSN at 6';
- const start=button(icon('xp',25)+' start',()=>{tray.hidden=!tray.hidden;start.setAttribute('aria-expanded',String(!tray.hidden))},'luna-start');
+ const start=button(icon('xp',25)+' start',()=>{tray.hidden=!tray.hidden;start.setAttribute('aria-expanded',String(!tray.hidden));if(!tray.hidden)$('button',tray).focus()},'luna-start');
  const task=button('',()=>{child.hidden=!child.hidden;task.setAttribute('aria-pressed',String(!child.hidden))},'lunatask');
  function update(){clockXP.textContent=$('#clock').textContent}
- const clockXP=el('span','xptime');update();let timer=setInterval(update,5000);w.cleanup=()=>clearInterval(timer);
+ const clockXP=el('span','xptime');update();let timer=setInterval(w.guard(update),5000);w.cleanup=()=>clearInterval(timer);
  bar.append(start,task,clockXP);tray.hidden=child.hidden=task.hidden=true;
+ start.setAttribute('aria-expanded','false');
+ child.setAttribute('role','dialog');child.tabIndex=-1;
+ tray.onkeydown=w.guard(e=>{if(e.key==='Escape'){e.preventDefault();hideStart();start.focus()}});
  tray.innerHTML='<strong>'+icon('ghost',30)+' Guest</strong><div></div>';
  function hideStart(){tray.hidden=true;start.setAttribute('aria-expanded','false')}
  pane.addEventListener('pointerdown',e=>{if(!tray.contains(e.target)&&!start.contains(e.target))hideStart()});
- function close(){child.hidden=task.hidden=true;child.replaceChildren()}
+ function close(){child.hidden=task.hidden=true;child.replaceChildren();if(active===w)start.focus()}
  function file(name,id,run){return button(icon(id,32)+name,run,'file')}
  function open(name){
  hideStart();child.hidden=task.hidden=false;task.textContent=name;task.setAttribute('aria-pressed','true');
  const cap=el('div','xpcap'),view=el('div','xpview');
  const min=button('−',()=>task.click()),exit=button('×',close);
  tooltip(min,'Minimize '+name);tooltip(exit,'Close '+name);
- cap.append(el('strong','',name),min,exit);child.replaceChildren(cap,view);
+ cap.append(el('strong','',name),min,exit);child.replaceChildren(cap,view);child.setAttribute('aria-label',name);child.focus();
  if(name==='My Computer'){
  view.innerHTML='<b>Hard Disk Drives</b>';
  view.append(file('Local Disk (C:)','computer',()=>open('Local Disk (C:)')));
@@ -1163,16 +1341,16 @@ function xpDesktop(root,w){
  }else if(name==='My Documents'){
  view.append(file('My Computer','computer',()=>open('My Computer')),file('To do.txt','readme',()=>open('Notepad')),file('My Pictures','museum',()=>open('My Pictures')))
  }else if(name==='Notepad'){
- const area=el('textarea');area.value=note;area.setAttribute('aria-label','Note');area.oninput=()=>note=area.value;
+ const area=el('textarea');area.placeholder='A fresh sheet. What is on your to-do list?';area.value=note;area.setAttribute('aria-label','Note');area.oninput=w.guard(()=>note=area.value);
  view.append(area,el('small','','Changes last until you close Windows XP.'));area.focus()
  }else if(name==='My Pictures'){
  view.innerHTML='<b>Choose a desktop background</b>';
  for(let [i,label] of ['Green hills','Moon lake','Afterglow'].entries()){
  view.append(button(label,()=>{screen.style.backgroundImage=i?'url('+picture(i===1?1:0)+')':'';close()},'up'))
  }
- }else view.textContent='This folder is empty.'
+ }else view.textContent='Nothing in here. Try My Documents.'
  }
- w.receive=url=>{close();hideStart();screen.style.backgroundImage='url('+url+')'};
+ w.receive=w.guard(url=>{close();hideStart();screen.style.backgroundImage='url('+url+')'});
  const apps=[['My Computer','computer'],['My Documents','museum'],['Recycle Bin','bin'],['Internet Explorer','ie'],['Notepad','readme'],['MSN Messenger','msn'],['My Pictures','display'],['Paint','paint']];
  for(const [name,id] of apps){
  const run=()=>{hideStart();if(['msn','ie','paint'].includes(id))launch(id);else open(name)};
@@ -1184,7 +1362,7 @@ function picture(i){const c=document.createElement('canvas');landscape(c,i);retu
 
 function browser(root,w){
  const pane=el('div','browser');
- pane.innerHTML='<nav></nav><form><label>Address</label><input aria-label="Address" autocomplete="off" spellcheck="false"><button>Go</button></form><div class="web"></div><div class="iefoot">Done · Local archive only</div>';root.append(pane);
+ pane.innerHTML='<nav></nav><form><label>Address</label><input aria-label="Address" placeholder="Try home.test" autocomplete="off" spellcheck="false"><button>Go</button></form><div class="web"></div><div class="iefoot">Done · Local archive only</div>';root.append(pane);
  const web=$('.web',pane),field=$('input',pane);
  const sites={
  'home.test':['Portal','<h2>Web<span>Way</span>!</h2><p>Your directory to the World Wide Web</p><hr><h3>Featured sites</h3><a href="geocities.test">GeoCities · Your homepage</a><p>Visit your own corner of the web.</p><a href="stars.test">Luna’s Space Page</a><p>Astronomy, constellations &amp; a guestbook.</p><a href="pixel.test">Pixel Café</a><p>Desktop backgrounds for your home computer.</p><a href="blog.test">The Daily Dial-Up</a><p>A weblog from the summer of 2003.</p><hr><small>Best viewed in 800 × 600 · June 2003</small>'],
@@ -1198,6 +1376,7 @@ function browser(root,w){
  $('nav',pane).append(back,next,button('Home',()=>go('home.test')),button('Refresh',()=>go(stack[at],false)));
  function go(address,push=true){
  const url=address.toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'');
+ if(!url){field.focus();return notify('Address missing. Try home.test or choose Home.')}
  if(push){stack.splice(++at);stack.push(url)}
  back.disabled=at<=0;next.disabled=at===stack.length-1;field.value='http://'+url;
  if(url==='geocities.test'){
@@ -1206,21 +1385,21 @@ function browser(root,w){
  }
  const [cls,content]=Object.hasOwn(sites,url)?sites[url]:['Error','<h3>The page cannot be displayed</h3><p>This browser only visits pages in the museum directory.</p><a href="home.test">Return to WebWay</a>'];
  web.className='web '+cls;web.innerHTML=content;web.scrollTop=0;
- for(let a of web.querySelectorAll('a')){const dest=a.getAttribute('href');a.href='#'+dest;a.onclick=event=>{event.preventDefault();go(dest)}}
- if(cls==='Geo')$('button',web).onclick=()=>launch('geo');
+ for(let a of web.querySelectorAll('a')){const dest=a.getAttribute('href');a.href='#'+dest;a.onclick=w.guard(event=>{event.preventDefault();go(dest)});}
+ if(cls==='Geo')$('button',web).onclick=w.guard(()=>launch('geo'));
  if(cls==='Cafe'){
- landscape($('canvas',web),3);$('button',web).onclick=()=>{settings.theme=3;paint();windows.get('display')?.mark();save();notify('Rosewood wallpaper applied.')}
+ landscape($('canvas',web),3);$('button',web).onclick=w.guard(()=>{settings.theme=3;paint();windows.get('display')?.mark();save();notify('Rosewood wallpaper applied.')});
  }
  if(url==='guest.test'){
  function show(){$('section',web).replaceChildren(...entries.map(t=>el('p','',esc(t))))}
- show();$('form',web).onsubmit=event=>{event.preventDefault();const input=$('input',web);if(input.value.trim())entries.unshift('Guest: '+input.value.trim());input.value='';show()}
+ show();$('form',web).onsubmit=w.guard(event=>{event.preventDefault();const input=$('input',web);if(input.value.trim())entries.unshift('Guest: '+input.value.trim());input.value='';show()});
  }
  }
- $('form',pane).onsubmit=event=>{event.preventDefault();go(field.value)};field.onfocus=()=>field.select();
- w.go=go;go('home.test')
+ $('form',pane).onsubmit=w.guard(event=>{event.preventDefault();go(field.value)});field.onfocus=w.guard(()=>field.select());
+ w.go=w.guard(go);go('home.test')
 }
 
-function social(root){
+function social(root,w){
  const pane=el('div','gplus');root.append(pane);
  const nav=el('nav','','<b>Google<span>+</span></b>'),stream=el('div','stream');pane.append(nav,stream);
  const users=['Guest','Maya R.','Theo K.','Oliver P.'];
@@ -1251,34 +1430,34 @@ function social(root){
  page('Home');
  const form=el('form','post','<textarea aria-label="New post" required maxlength="480" placeholder="Share what’s new…"></textarea><div><select aria-label="Share with">'+options('Public')+'</select><button class="share">Share</button></div>');
  const pick=el('select');pick.setAttribute('aria-label','Filter stream');pick.innerHTML=options('All circles');pick.value=String(filter);
- pick.onchange=()=>{filter=Number(pick.value);home()};
- form.onsubmit=event=>{
+ pick.onchange=w.guard(()=>{filter=Number(pick.value);home();$('select',stream).focus()});
+ form.onsubmit=w.guard(event=>{
  event.preventDefault();const msg=$('textarea',form).value.trim();
- if(!msg)return;
+ if(!msg)return notify('Give your circles something to read.');
  const target=Number($('select',form).value);
- posts.unshift({user:0,msg,to:circles[target]?.name??'Public',target,n:0});filter=-1;home()
- };
+ posts.unshift({user:0,msg,to:circles[target]?.name??'Public',target,n:0});filter=-1;home();$('textarea',stream).focus()
+ });
  stream.append(pick,form);
  const shown=posts.filter(p=>filter===-1||circles[filter].members.includes(p.user)||p.target===filter);
- if(!shown.length)stream.append(el('p','','No posts yet. Add people from Circles.'));
+ if(!shown.length)stream.append(el('p','','Quiet in this circle. Add a friend or share the first post.'));
  shown.forEach(card)
  }
  function membership(box,i){
  for(const c of circles){
  const label=el('label','check','<input type="checkbox"> '+esc(c.name));
  const input=$('input',label);input.checked=c.members.includes(i);
- input.onchange=()=>{if(input.checked)c.members.push(i);else c.members=c.members.filter(v=>v!==i)};
+ input.onchange=w.guard(()=>{if(input.checked)c.members.push(i);else c.members=c.members.filter(v=>v!==i)});
  box.append(label)
  }
  }
  function edit(){
  page('Circles');
  const form=el('form','circleform','<input maxlength="24" required aria-label="Circle name" placeholder="New circle"><button class="share">Create</button>');
- form.onsubmit=event=>{
+ form.onsubmit=w.guard(event=>{
  event.preventDefault();const name=$('input',form).value.trim();if(!name)return;
  if(circles.some(c=>c.name.toLowerCase()===name.toLowerCase()))return notify('This circle already exists.');
- circles.push({name,members:[]});edit();notify('Circle created.')
- };
+ circles.push({name,members:[]});edit();$('.circleform input',stream).focus();notify('Circle created.')
+ });
  stream.append(form,el('p','','Choose who belongs in each circle.'));
  for(let i=1;i<users.length;i++){
  const box=el('div','post memberships');box.append(button(avatar(i)+users[i],()=>profile(i),'person'));membership(box,i);stream.append(box)
@@ -1310,16 +1489,17 @@ function studio(root,w){
  function checkpoint(pic){if(past.length===24)past.shift();past.push(pic);future.length=0;update()}
  function update(){undo.disabled=!past.length;redo.disabled=!future.length}
  function swap(a,b){if(!a.length||start)return;b.push(frame());restore(a.pop());update()}
- function blank(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H)}
+ function blank(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);tip.textContent='A clean slate. Pick a color and draw!'}
  function use(){
  artwork=canvas.toDataURL();const target=dest.value,other=launch(target);
- other.receive?.(artwork);
+ if(!other.receive)return;
+ other.receive(artwork);
  notify('Picture added to '+other.title+'.')
  }
  const undo=button('Undo',()=>swap(past,future)),redo=button('Redo',()=>swap(future,past));
  const dest=el('select');dest.setAttribute('aria-label','Use picture in');
  dest.innerHTML='<option value="msn">MSN</option><option value="geo">GeoCities</option><option value="space">MySpace</option><option value="xp">XP desktop</option>';
- w.target=id=>{dest.value=id};
+ w.target=w.guard(id=>{dest.value=id});
  menu.append(undo,redo,button('Clear',()=>{checkpoint(frame());blank()}),button('Save PNG',()=>{
  const a=document.createElement('a');a.download='my-picture.png';a.href=canvas.toDataURL();a.click()
  }),el('span'),dest,button('Use in app',use,'up'));
@@ -1349,7 +1529,7 @@ function studio(root,w){
  for(let col of ['121224','7b7b7b','7b0027','807600','087320','057677','152783','773588','5d349f','824921','ab4935','ff5599','ffffff','c6c6d1','ed152b','ffe931','3af03c','31ecfe','1451ff','ff54ff','b6a1fc','ffd48d','ff7f00','ffbad8']){
  const b=button('',()=>ink('#'+col),'swatch');b.style.background='#'+col;tooltip(b,'#'+col);well.nextElementSibling.append(b)
  }
- ink(color);
+ ink(color);tip.textContent='A clean slate. Pick a color and draw!';
  function flood([x,y]){
  const pic=frame(),u=new Uint32Array(pic.data.buffer),pos=x+y*W,old=u[pos];
  ctx.fillStyle=color;ctx.fillRect(x,y,1,1);
@@ -1381,18 +1561,52 @@ function studio(root,w){
  }
  last=pt
  }
- canvas.onpointerdown=e=>{
- if(start||e.button!==0)return;
- const pt=point(e);
+ function begin(pt){
+ if(start)return;
  if(mode==='Picker'){ink('#'+Array.from(ctx.getImageData(...pt,1,1).data.slice(0,3),v=>v.toString(16).padStart(2,'0')).join(''));return}
  before=frame();
  if(mode==='Fill'){flood(pt);checkpoint(before);return}
- canvas.setPointerCapture(e.pointerId);start=last=pt;draw(pt)
- };
- canvas.onpointermove=e=>{if(start&&canvas.hasPointerCapture(e.pointerId))draw(point(e))};
- canvas.onpointerup=e=>{if(start&&canvas.hasPointerCapture(e.pointerId)){draw(point(e));checkpoint(before);start=null}};
- canvas.onlostpointercapture=()=>{if(start){restore(before);start=null}};
- w.node.addEventListener('keydown',e=>{if(!root.hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redo:undo).click()}})
+ start=last=pt;draw(pt)
+ }
+ // The keyboard cursor is separate from the bitmap, including exported PNGs.
+ const cursor=el('span','paint-cursor');cursor.setAttribute('aria-hidden','true');
+ const board=$('.board',pane);board.append(cursor);
+ let pos=[W/2,H/2],drawing=false;
+ canvas.setAttribute('aria-description','Arrows move. Shift moves ten pixels. Space starts or finishes a stroke.');
+ function position(){
+ const rect=canvas.getBoundingClientRect(),box=board.getBoundingClientRect();
+ cursor.style.left=(rect.left-box.left-board.clientLeft+(pos[0]+.5)*rect.width/W)+'px';
+ cursor.style.top=(rect.top-box.top-board.clientTop+(pos[1]+.5)*rect.height/H)+'px';
+ tip.textContent=mode+' · '+pos.join(', ')+' · Space to '+(drawing?'finish':'draw')
+ }
+ canvas.onfocus=w.guard(()=>{cursor.hidden=false;position()});
+ canvas.onblur=w.guard(()=>{cursor.hidden=true;if(drawing){checkpoint(before);start=null;drawing=false}select(mode)});
+ cursor.hidden=true;
+ const observer=new ResizeObserver(w.guard(()=>{if(!cursor.hidden)position()}));
+ observer.observe(canvas);w.cleanup=()=>observer.disconnect();
+ canvas.onkeydown=w.guard(e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||start&&!drawing)return;
+ const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!delta&&e.key!==' ')return;
+ e.preventDefault();cursor.hidden=false;
+ if(delta){
+ pos=pos.map((v,i)=>bound(v+delta[i]*(e.shiftKey?10:1),(i?H:W)-1));
+ if(drawing)draw(pos)
+ }else if(!e.repeat){
+ if(drawing){checkpoint(before);start=null}else begin(pos);
+ drawing=!!start
+ }
+ position()
+ });
+ canvas.onpointerdown=w.guard(e=>{
+ if(start||e.button!==0)return;
+ canvas.focus({preventScroll:true});cursor.hidden=true;select(mode);
+ begin(point(e));if(start)canvas.setPointerCapture(e.pointerId)
+ });
+ canvas.onpointermove=w.guard(e=>{if(start&&canvas.hasPointerCapture(e.pointerId))draw(point(e))});
+ canvas.onpointerup=w.guard(e=>{if(start&&canvas.hasPointerCapture(e.pointerId)){draw(point(e));checkpoint(before);start=null}});
+ canvas.onlostpointercapture=w.guard(()=>{if(start){restore(before);start=null}});
+ root.addEventListener('keydown',w.guard(e=>{if(!root.hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redo:undo).click()}}))
 }
 
 function winamp(root,w){
@@ -1403,7 +1617,7 @@ function winamp(root,w){
  chooser.type='file';chooser.multiple=true;chooser.accept='audio/*';chooser.hidden=true;pane.append(chooser);
  const ctx=$('canvas',pane).getContext('2d'),files=[],filters=[],controls=[];
  let ac,analyser,anim,repeat=false,shuffle=false,index=-1,skin=0,dead=false;
- const volume=$('.trackinfo input',pane);volume.oninput=()=>audio.volume=+volume.value/100;volume.oninput();
+ const volume=$('.trackinfo input',pane);volume.oninput=w.guard(()=>audio.volume=+volume.value/100);volume.oninput();
  const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':');
  function status(msg){state.textContent=msg}
  function spectrum(){
@@ -1414,7 +1628,7 @@ function winamp(root,w){
  const h=analyser?Math.floor(buffer[Math.floor(i**1.4)]/16):Math.floor(6+3*Math.sin(i*.65)+3*Math.sin(i*1.53));
  for(let j=0;j<h;j++){ctx.fillStyle=j>12?'#ff5429':j>8?'#ffd900':['#62f964','#28eaff','#fc89fa'][skin];ctx.fillRect(i*4,31-j*2,3,1)}
  }
- if(!dead&&!audio.paused&&!audio.ended)anim=requestAnimationFrame(spectrum)
+ if(!dead&&!reduced.matches&&!audio.paused&&!audio.ended)anim=requestAnimationFrame(w.guard(spectrum))
  }
  function graph(){
  if(!window.AudioContext)return;
@@ -1427,13 +1641,13 @@ function winamp(root,w){
  }
  node.connect(analyser);analyser.connect(ac.destination)
  }
- if(ac.state==='suspended')ac.resume()
+ if(ac.state==='suspended')ac.resume().catch(()=>status('PRESS PLAY TO RESUME'))
  }
  function paintQueue(){
  tracks.replaceChildren();
- if(!files.length){tracks.append(el('div','empty','Choose audio from your device or drop files here.<br>Playback stays on this device.'));return}
+ if(!files.length){tracks.append(el('div','empty','Your playlist is waiting. Add a local track and press Play.<br>Files stay on this device.'));return}
  files.forEach((f,i)=>{
- const b=button('',()=>load(i,true),'track');b.textContent=(i+1)+'. '+f.name;b.setAttribute('aria-pressed',String(i===index));tracks.append(b)
+ const b=button('',()=>load(i,!audio.paused),'track');b.textContent=(i+1)+'. '+f.name;b.setAttribute('aria-pressed',String(i===index));tracks.append(b)
  })
  if(index>=0){const b=tracks.children[index];if(b.offsetTop<tracks.scrollTop||b.offsetTop+b.offsetHeight>tracks.scrollTop+tracks.clientHeight)tracks.scrollTop=b.offsetTop}
  }
@@ -1458,19 +1672,19 @@ function winamp(root,w){
  files.forEach(f=>URL.revokeObjectURL(f.url));files.length=0;index=-1;seek.disabled=true;seek.value=0;
  song.textContent='NO FILES LOADED';song.title='';$('output',pane).textContent='00:00';status('STOPPED');paintQueue()
  }
- function next(){load(index+1+(shuffle&&files.length>1?Math.floor(Math.random()*(files.length-1)):0),true)}
- audio.onplaying=()=>{status('PLAYING');cancelAnimationFrame(anim);spectrum()};
- audio.onpause=()=>{cancelAnimationFrame(anim);if(index>=0&&!audio.ended&&audio.currentTime>0)status('PAUSED')};
- audio.onended=()=>{if(repeat){audio.currentTime=0;play()}else if(index<files.length-1||shuffle)next();else status('FINISHED')};
- audio.onerror=()=>{if(index>=0)status('UNSUPPORTED AUDIO')};
- audio.onloadedmetadata=()=>{seek.disabled=!Number.isFinite(audio.duration)};
- audio.ontimeupdate=()=>{if(index<0)return;$('output',pane).textContent=time(audio.currentTime);if(audio.duration)seek.value=audio.currentTime/audio.duration*1000};
- seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value/1000*audio.duration};
- chooser.onchange=()=>{add(chooser.files);chooser.value=''};
- pane.ondragover=e=>e.preventDefault();pane.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+ function next(playing=!audio.paused){load(index+1+(shuffle&&files.length>1?Math.floor(Math.random()*(files.length-1)):0),playing)}
+ audio.onplaying=w.guard(()=>{status('PLAYING');cancelAnimationFrame(anim);spectrum()});
+ audio.onpause=w.guard(()=>{cancelAnimationFrame(anim);if(index>=0&&!audio.ended&&audio.currentTime>0)status('PAUSED')});
+ audio.onended=w.guard(()=>{if(repeat){audio.currentTime=0;play()}else if(index<files.length-1||shuffle)next(true);else status('FINISHED')});
+ audio.onerror=w.guard(()=>{if(index>=0)status('UNSUPPORTED AUDIO')});
+ audio.onloadedmetadata=w.guard(()=>{seek.disabled=!Number.isFinite(audio.duration)});
+ audio.ontimeupdate=w.guard(()=>{if(index<0)return;$('output',pane).textContent=time(audio.currentTime);if(audio.duration)seek.value=audio.currentTime/audio.duration*1000});
+ seek.oninput=w.guard(()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value/1000*audio.duration});
+ chooser.onchange=w.guard(()=>{add(chooser.files);chooser.value=''});
+ pane.ondragover=w.guard(e=>e.preventDefault());pane.ondrop=w.guard(e=>{e.preventDefault();add(e.dataTransfer.files)});
  const keys=$('.keys',pane);
  for(const [name,label,fn] of [
- ['Previous','|◀',()=>load(index-1,true)],['Play','▶',play],['Pause','Ⅱ',()=>audio.pause()],
+ ['Previous','|◀',()=>load(index-1,!audio.paused)],['Play','▶',play],['Pause','Ⅱ',()=>audio.pause()],
  ['Stop','■',()=>{audio.pause();audio.currentTime=0;status('STOPPED')}],['Next','▶|',next],
  ['Shuffle','SHUF',()=>shuffle=!shuffle],['Repeat','REP',()=>repeat=!repeat]
  ]){
@@ -1480,14 +1694,21 @@ function winamp(root,w){
  for(const hz of [60,170,310,600,1000,3000,6000,12000]){
  const label=el('label','', '<input type="range" min="-12" max="12" value="0">'+(hz>=1000?hz/1000+'K':hz));
  const s=$('input',label);s.dataset.hz=hz;tooltip(s,hz+' Hz gain');const i=controls.push(s)-1;
- s.oninput=()=>{if(filters[i])filters[i].gain.value=+s.value;s.setAttribute('aria-valuetext',s.value+' dB')};bands.append(label)
+ s.oninput=w.guard(()=>{if(filters[i])filters[i].gain.value=+s.value;s.setAttribute('aria-valuetext',s.value+' dB')});bands.append(label)
  }
  const actions=el('div','amp-actions');
  actions.append(button('Flat',()=>controls.forEach(s=>{s.value=0;s.oninput()}),'metal'),
  button('Skin',()=>{skin=(skin+1)%3;pane.dataset.skin=skin;if(audio.paused)spectrum()},'metal'));bands.append(actions);
- $('.filebar',pane).append(button('+ Add audio',()=>chooser.click(),'metal'),button('Clear list',clear,'metal'));
+ const mute=button('Mute',()=>{
+ audio.muted=!audio.muted;mute.textContent=audio.muted?'Unmute':'Mute';
+ mute.setAttribute('aria-pressed',String(audio.muted))
+ },'metal');
+ mute.setAttribute('aria-pressed','false');
+ $('.filebar',pane).append(button('+ Add audio',()=>chooser.click(),'metal'),mute,button('Clear list',clear,'metal'));
+ const motion=w.guard(()=>{cancelAnimationFrame(anim);spectrum()});
+ reduced.addEventListener('change',motion);
  paintQueue();spectrum();
- w.cleanup=()=>{dead=true;cancelAnimationFrame(anim);clear();if(ac)ac.close()}
+ w.cleanup=()=>{dead=true;reduced.removeEventListener('change',motion);cancelAnimationFrame(anim);clear();if(ac)ac.close()}
 }
 
 // The editor and the local IE directory share one homepage until the tab closes.
@@ -1498,10 +1719,10 @@ const homepage={
 };
 function pageHTML(){
  const h=homepage;
- return '<div class="homestead '+h.theme+'"><small>GeoCities / '+esc(h.zone)+' / 4281</small><h2>★ '+esc(h.name)+' ★</h2><hr>'+
+ return '<div class="homestead '+h.theme+'"><small>GeoCities / '+esc(h.zone)+' / 4281</small><h2>★ '+esc(h.name.trim()||'My first homepage')+' ★</h2><hr>'+
  (h.pic?'<img class="myart" alt="My Paint artwork" src="'+h.pic+'">':icon('computer',76))+
- '<p>'+esc(h.intro)+'</p>'+(h.construction?'<b class="works">UNDER CONSTRUCTION</b>':'')+
- '<p>'+esc(h.fan)+'</p><div class="counter">Visitor <code>'+String(h.visits).padStart(6,'0')+'</code></div></div>'
+ '<p>'+esc(h.intro.trim()||'Still building this little corner of the web.')+'</p>'+(h.construction?'<b class="works">UNDER CONSTRUCTION</b>':'')+
+ '<p>'+esc(h.fan.trim()||'Thanks for visiting!')+'</p><div class="counter">Visitor <code>'+String(h.visits).padStart(6,'0')+'</code></div></div>'
 }
 function geoCities(root,w){
  const pane=el('div','geocities');root.append(pane);
@@ -1515,7 +1736,7 @@ function geoCities(root,w){
  input.setAttribute('aria-label',label);
  if(values)for(let [value,text] of values)input.add(new Option(text,value));
  input.maxLength=type==='textarea'?250:44;input.value=homepage[key];
- input.oninput=()=>{homepage[key]=input.value;update()};
+ input.oninput=w.guard(()=>{homepage[key]=input.value;update()});
  row.append(input);editor.append(row)
  }
  field('Page title','name','input');
@@ -1523,14 +1744,14 @@ function geoCities(root,w){
  field('Welcome message','intro','textarea');field('Footer','fan','input');
  field('Theme','theme','select',[['night','Starfield'],['candy','Candy stripes'],['sea','Aqua tiles'],['paper','Notebook']]);
  const check=el('label','check','<input type="checkbox"> Under construction');editor.append(check);
- const toggle=$('input',check);toggle.checked=homepage.construction;toggle.onchange=()=>{homepage.construction=toggle.checked;update()};
+ const toggle=$('input',check);toggle.checked=homepage.construction;toggle.onchange=w.guard(()=>{homepage.construction=toggle.checked;update()});
  const tools=el('div','geotools');editor.append(tools);
  function actions(){
- tools.replaceChildren(button('Draw in Paint',()=>launch('paint').target('geo')));
+ tools.replaceChildren(button('Draw in Paint',()=>launch('paint').target?.('geo')));
  if(homepage.pic)tools.append(button('Remove picture',()=>{homepage.pic='';update();actions()}))
  }
- w.receive=url=>{homepage.pic=url;update();actions()};
- actions();bar.append(button('Visit in IE',()=>launch('ie').go('geocities.test')));
+ w.receive=w.guard(url=>{homepage.pic=url;update();actions()});
+ actions();bar.append(button('Visit in IE',()=>launch('ie').go?.('geocities.test')));
  editor.append(el('small','','Changes stay in this tab. Visit in IE to see your page.'));update()
 }
 function myspace(root,w){
@@ -1556,14 +1777,14 @@ function myspace(root,w){
  field.value=me[key];field.name=key;field.setAttribute('aria-label',label);field.maxLength=key==='name'?25:200;row.append(field);form.append(row)
  }
  form.append(el('button','','Save profile'));
- form.onsubmit=e=>{e.preventDefault();for(const [key,value] of new FormData(form))me[key]=value.trim();me.name||='Guest';show()};
+ form.onsubmit=w.guard(e=>{e.preventDefault();for(const [key,value] of new FormData(form))me[key]=value.trim();me.name||='Guest';show()});
  pane.append(form);$('input',form).focus()
  }
  function show(){
  $('.editspace',pane)?.remove();edit.textContent='Edit profile';layout.hidden=false;
- pane.dataset.theme=me.theme;side.innerHTML='<h2>'+esc(me.name)+'</h2><div class="portrait">'+(me.pic?'<img src="'+me.pic+'" alt="Profile artwork">':icon('ghost',92))+'</div><p>“'+esc(me.mood)+'”</p><b class="online">● Online Now!</b><div class="paintlink"></div><h3>Interests</h3><p>'+esc(me.likes)+'</p>';
- $('.paintlink',side).append(button('Draw profile picture',()=>launch('paint').target('space')));
- main.innerHTML='<section><h3>Blurbs</h3><strong>About me</strong><p>'+esc(me.about)+'</p><h3>Top 8 friends</h3><p class="swapnote"></p><div class="top8"></div><h3>Friends Comments</h3><form><input aria-label="Profile comment" maxlength="160" placeholder="Leave a comment" required><button>Post</button></form><div class="comments"></div></section>';
+ pane.dataset.theme=me.theme;side.innerHTML='<h2>'+esc(me.name)+'</h2><div class="portrait">'+(me.pic?'<img src="'+me.pic+'" alt="Profile artwork">':icon('ghost',92))+'</div><p>“'+esc(me.mood||'BRB')+'”</p><b class="online">● Online Now!</b><div class="paintlink"></div><h3>Interests</h3><p>'+esc(me.likes||'Ask me on MSN!')+'</p>';
+ $('.paintlink',side).append(button('Draw profile picture',()=>launch('paint').target?.('space')));
+ main.innerHTML='<section><h3>Blurbs</h3><strong>About me</strong><p>'+esc(me.about||'Still working on my blurb. Check out my Top 8!')+'</p><h3>Top 8 friends</h3><p class="swapnote"></p><div class="top8"></div><h3>Friends Comments</h3><form><input aria-label="Profile comment" maxlength="160" placeholder="Leave a comment" required><button>Post</button></form><div class="comments"></div></section>';
  function top8(){
  const grid=$('.top8',main);grid.replaceChildren();
  $('.swapnote',main).textContent=first<0?'Pick two friends to swap their places.':'Swap '+friends[first]+' with another friend.';
@@ -1576,10 +1797,10 @@ function myspace(root,w){
  }
  const comments=$('.comments',main);
  function list(){comments.replaceChildren(...messages.map(([name,t])=>el('p','','<b>'+esc(name)+'</b> '+esc(t))))}
- $('form',main).onsubmit=e=>{e.preventDefault();const input=$('input',main);if(input.value.trim())messages.unshift([me.name,input.value.trim()]);input.value='';list();comments.firstElementChild?.scrollIntoView({block:'nearest'})};
+ $('form',main).onsubmit=w.guard(e=>{e.preventDefault();const input=$('input',main);if(input.value.trim())messages.unshift([me.name,input.value.trim()]);input.value='';list();comments.firstElementChild?.scrollIntoView({block:'nearest'})});
  top8();list()
  }
- w.receive=url=>{me.pic=url;if(!layout.hidden)show();else notify('Save your profile to view the new picture.')};
+ w.receive=w.guard(url=>{me.pic=url;if(!layout.hidden)show();else notify('Save your profile to view the new picture.')});
  show()
 }
 
@@ -1611,6 +1832,10 @@ function reader(root,w){
  function select(p){current=p;p.read=true;render(true)}
  function render(scroll=false){
  const list=matches();
+ const focused=document.activeElement,scopeIndex=[...nav.children].indexOf(focused);
+ const article=focused.closest('.article')?.entry;
+ const focusClass=focused.classList.contains('star')?'.star':'.story';
+ const control=[...head.children].indexOf(focused);
  nav.replaceChildren();
  for(const label of ['All items','Starred items',...feeds]){
  const n=articles.filter(p=>label==='Starred items'?p.star:!p.read&&(label==='All items'||feeds[p.feed]===label)).length;
@@ -1623,16 +1848,17 @@ function reader(root,w){
  head.replaceChildren(el('b','',list.length+' items'),only,mark);
  const top=feed.scrollTop;
  feed.replaceChildren();
- if(!list.length)feed.append(el('p','noitems',search.value?'No matching articles.':unread?'You’re all caught up.':'Star an article to save it here.'));
+ if(!list.length)feed.append(el('p','noitems',search.value?'No hits. Try a shorter search.':unread?'You’re all caught up.':'Star an article to save it here.'));
  for(const p of list){
  const item=el('article','article'+(p.read?' read':'')+(current===p?' selected':''));
+ item.entry=p;
  const row=el('div','headline'),star=button(p.star?'★':'☆',()=>toggleStar(p),'star');
  star.setAttribute('aria-pressed',String(p.star));tooltip(star,p.star?'Unstar article':'Star article');
  const title=button('<span>'+p.title+'</span><small>'+feeds[p.feed]+' · Jun '+(14-Math.floor(p.i/2))+'</small>',()=>{if(current===p){current=null;render()}else select(p)},'story');
  title.setAttribute('aria-expanded',String(p===current));row.append(star,title);item.append(row);
  if(p===current){
  const detail=el('div','entry','<p>'+p.body+'</p>');
- detail.append(button(p.action,()=>{const target=launch(p.id);if(p.url)target.go(p.url)},'entrylink'),
+ detail.append(button(p.action,()=>{const target=launch(p.id);if(p.url)target.go?.(p.url)},'entrylink'),
  button(p.read?'Mark unread':'Mark read',()=>{p.read=!p.read;render()},'feedbtn'));
  item.append(detail)
  }
@@ -1640,9 +1866,13 @@ function reader(root,w){
  }
  feed.scrollTop=top;
  const target=$('.selected',feed);
- if(scroll&&target)target.scrollIntoView({block:'nearest'})
+ if(scroll&&target)target.scrollIntoView({block:'nearest'});
+ const focus=scroll?target?.querySelector('.story'):scopeIndex>=0?nav.children[scopeIndex]:
+ control>=0?head.children[control]:article?[...feed.children].find(n=>n.entry===article)?.querySelector(focusClass):null;
+ if(focus&&!focus.disabled)focus.focus({preventScroll:true});
+ else if(article||control>=0)only.focus({preventScroll:true})
  }
- search.oninput=()=>{current=null;render()};
+ search.oninput=w.guard(()=>{current=null;render()});
  function keyboard(e){
  if(active!==w||menuAnchor||root.hidden||e.target===search||(!w.node.contains(e.target)&&e.target!==document.body)||e.altKey||e.ctrlKey||e.metaKey)return;
  const key=e.key.toLowerCase(),list=matches();
@@ -1652,12 +1882,11 @@ function reader(root,w){
  else if(key==='m'&&i>=0){current.read=!current.read;render()}
  else if(key==='j'||key==='k')select(list[i<0?0:bound(i+(key==='j'?1:-1),list.length-1)])
  }
- document.addEventListener('keydown',keyboard);w.cleanup=()=>document.removeEventListener('keydown',keyboard);
+ const onKey=w.guard(keyboard);document.addEventListener('keydown',onKey);w.cleanup=()=>document.removeEventListener('keydown',onKey);
  render()
 }
 
 const experiences={msn:chat,skype:chat,xp:xpDesktop,ie:browser,plus:social,paint:studio,amp:winamp,space:myspace,geo:geoCities,reader:reader};
-$('#favicon').href=sprite('ghost');
 setupDesktop();
 
 </script>
