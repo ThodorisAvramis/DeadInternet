@@ -26,6 +26,10 @@ function reader(root,w){
  function select(p){current=p;p.read=true;render(true)}
  function render(scroll=false){
  const list=matches();
+ const focused=document.activeElement,scopeIndex=[...nav.children].indexOf(focused);
+ const article=focused.closest('.article')?.entry;
+ const focusClass=focused.classList.contains('star')?'.star':'.story';
+ const control=[...head.children].indexOf(focused);
  nav.replaceChildren();
  for(const label of ['All items','Starred items',...feeds]){
  const n=articles.filter(p=>label==='Starred items'?p.star:!p.read&&(label==='All items'||feeds[p.feed]===label)).length;
@@ -38,16 +42,17 @@ function reader(root,w){
  head.replaceChildren(el('b','',list.length+' items'),only,mark);
  const top=feed.scrollTop;
  feed.replaceChildren();
- if(!list.length)feed.append(el('p','noitems',search.value?'No matching articles.':unread?'You’re all caught up.':'Star an article to save it here.'));
+ if(!list.length)feed.append(el('p','noitems',search.value?'No hits. Try a shorter search.':unread?'You’re all caught up.':'Star an article to save it here.'));
  for(const p of list){
  const item=el('article','article'+(p.read?' read':'')+(current===p?' selected':''));
+ item.entry=p;
  const row=el('div','headline'),star=button(p.star?'★':'☆',()=>toggleStar(p),'star');
  star.setAttribute('aria-pressed',String(p.star));tooltip(star,p.star?'Unstar article':'Star article');
  const title=button('<span>'+p.title+'</span><small>'+feeds[p.feed]+' · Jun '+(14-Math.floor(p.i/2))+'</small>',()=>{if(current===p){current=null;render()}else select(p)},'story');
  title.setAttribute('aria-expanded',String(p===current));row.append(star,title);item.append(row);
  if(p===current){
  const detail=el('div','entry','<p>'+p.body+'</p>');
- detail.append(button(p.action,()=>{const target=launch(p.id);if(p.url)target.go(p.url)},'entrylink'),
+ detail.append(button(p.action,()=>{const target=launch(p.id);if(p.url)target.go?.(p.url)},'entrylink'),
  button(p.read?'Mark unread':'Mark read',()=>{p.read=!p.read;render()},'feedbtn'));
  item.append(detail)
  }
@@ -55,9 +60,13 @@ function reader(root,w){
  }
  feed.scrollTop=top;
  const target=$('.selected',feed);
- if(scroll&&target)target.scrollIntoView({block:'nearest'})
+ if(scroll&&target)target.scrollIntoView({block:'nearest'});
+ const focus=scroll?target?.querySelector('.story'):scopeIndex>=0?nav.children[scopeIndex]:
+ control>=0?head.children[control]:article?[...feed.children].find(n=>n.entry===article)?.querySelector(focusClass):null;
+ if(focus&&!focus.disabled)focus.focus({preventScroll:true});
+ else if(article||control>=0)only.focus({preventScroll:true})
  }
- search.oninput=()=>{current=null;render()};
+ search.oninput=w.guard(()=>{current=null;render()});
  function keyboard(e){
  if(active!==w||menuAnchor||root.hidden||e.target===search||(!w.node.contains(e.target)&&e.target!==document.body)||e.altKey||e.ctrlKey||e.metaKey)return;
  const key=e.key.toLowerCase(),list=matches();
@@ -67,6 +76,6 @@ function reader(root,w){
  else if(key==='m'&&i>=0){current.read=!current.read;render()}
  else if(key==='j'||key==='k')select(list[i<0?0:bound(i+(key==='j'?1:-1),list.length-1)])
  }
- document.addEventListener('keydown',keyboard);w.cleanup=()=>document.removeEventListener('keydown',keyboard);
+ const onKey=w.guard(keyboard);document.addEventListener('keydown',onKey);w.cleanup=()=>document.removeEventListener('keydown',onKey);
  render()
 }

@@ -1,0 +1,46 @@
+/* Shared desktop controls and native modal cards */
+.card.up{color:var(--ink);width:min(418px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 26px);padding:4px;box-shadow:inset 2px 2px white,inset -2px -2px var(--shade),6px 6px #160e3966}
+.card::backdrop{background:#16093966}
+.card .title{cursor:default;background:linear-gradient(105deg,#4c32ae,#8460dd 65%,#b49afa)}
+.card-body{padding:18px 18px 12px;line-height:1.45}
+.card h2{font-size:21px;margin:0 0 14px}
+#tips{background:var(--paper);border:2px inset white;padding:12px}
+#tips p{position:relative;padding-left:44px;min-height:34px;margin:0 0 13px;align-content:center}
+#tips p:last-child{margin:0}
+#tips img{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+kbd{background:var(--face);border:1px solid var(--shade);border-bottom-width:2px;padding:1px 5px;font:bold 14px monospace}
+.card form{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.card button,.about-museum button,.failure button{min-width:94px;padding:7px 12px;font-weight:bold}
+.failure button{margin:4px}
+.danger{background:#ffc2cb}
+#tray #year{font:bold 16px monospace;color:#452598;gap:4px;padding:3px 8px;margin-right:4px;border-right:2px groove white}
+#tray #sound{gap:4px;font-size:13px}
+#sound[aria-pressed=true]{color:var(--blue);font-weight:bold}
+#popup{max-height:calc(100dvh - var(--bar) - env(safe-area-inset-bottom) - 10px)}
+.title .close span,.small-tip{display:none}
+:is(button,a,select,input,textarea,canvas[tabindex]):focus-visible{outline:2px dashed #362477;outline-offset:-3px;box-shadow:inset 0 0 0 4px #fff}
+.shortcut:focus-visible,.option:focus-visible,.metal:focus-visible,.swatch:focus-visible{outline:2px dashed white;box-shadow:inset 0 0 0 4px #211650}
+.win:focus-visible{outline:2px dashed #fff;outline-offset:-5px}
+@media(max-width:800px){#sound span{display:none}}
+@media(max-width:650px){
+ .wide-tip,.win:not(.current),#shortcuts[inert]{display:none}
+ .small-tip,.title .close span{display:inline}
+ .title .close{display:flex;gap:3px;width:74px;font-size:14px;font-weight:bold}
+ .title button{height:34px;min-width:34px}
+ .title{height:44px;touch-action:auto}
+ #tray #year{padding:3px 5px}
+ #tray #sound{min-width:36px}
+ #tasks{min-width:0}
+}
+@media(max-width:420px){#clock{display:none}}
+@media(max-width:370px){
+ .card-body{font-size:14px;padding:12px 8px 8px}
+ .card h2{font-size:18px}
+ .filebar .metal{padding-inline:3px}
+ #start{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.board{position:relative}
+.paint-cursor{pointer-events:none;position:absolute;transform:translate(-50%,-50%);width:11px;height:11px;border:1px solid black;outline:1px solid white;box-shadow:inset 0 0 0 1px white}

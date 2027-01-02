@@ -12,16 +12,17 @@ function studio(root,w){
  function checkpoint(pic){if(past.length===24)past.shift();past.push(pic);future.length=0;update()}
  function update(){undo.disabled=!past.length;redo.disabled=!future.length}
  function swap(a,b){if(!a.length||start)return;b.push(frame());restore(a.pop());update()}
- function blank(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H)}
+ function blank(){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);tip.textContent='A clean slate. Pick a color and draw!'}
  function use(){
  artwork=canvas.toDataURL();const target=dest.value,other=launch(target);
- other.receive?.(artwork);
+ if(!other.receive)return;
+ other.receive(artwork);
  notify('Picture added to '+other.title+'.')
  }
  const undo=button('Undo',()=>swap(past,future)),redo=button('Redo',()=>swap(future,past));
  const dest=el('select');dest.setAttribute('aria-label','Use picture in');
  dest.innerHTML='<option value="msn">MSN</option><option value="geo">GeoCities</option><option value="space">MySpace</option><option value="xp">XP desktop</option>';
- w.target=id=>{dest.value=id};
+ w.target=w.guard(id=>{dest.value=id});
  menu.append(undo,redo,button('Clear',()=>{checkpoint(frame());blank()}),button('Save PNG',()=>{
  const a=document.createElement('a');a.download='my-picture.png';a.href=canvas.toDataURL();a.click()
  }),el('span'),dest,button('Use in app',use,'up'));
@@ -51,7 +52,7 @@ function studio(root,w){
  for(let col of ['121224','7b7b7b','7b0027','807600','087320','057677','152783','773588','5d349f','824921','ab4935','ff5599','ffffff','c6c6d1','ed152b','ffe931','3af03c','31ecfe','1451ff','ff54ff','b6a1fc','ffd48d','ff7f00','ffbad8']){
  const b=button('',()=>ink('#'+col),'swatch');b.style.background='#'+col;tooltip(b,'#'+col);well.nextElementSibling.append(b)
  }
- ink(color);
+ ink(color);tip.textContent='A clean slate. Pick a color and draw!';
  function flood([x,y]){
  const pic=frame(),u=new Uint32Array(pic.data.buffer),pos=x+y*W,old=u[pos];
  ctx.fillStyle=color;ctx.fillRect(x,y,1,1);
@@ -83,16 +84,50 @@ function studio(root,w){
  }
  last=pt
  }
- canvas.onpointerdown=e=>{
- if(start||e.button!==0)return;
- const pt=point(e);
+ function begin(pt){
+ if(start)return;
  if(mode==='Picker'){ink('#'+Array.from(ctx.getImageData(...pt,1,1).data.slice(0,3),v=>v.toString(16).padStart(2,'0')).join(''));return}
  before=frame();
  if(mode==='Fill'){flood(pt);checkpoint(before);return}
- canvas.setPointerCapture(e.pointerId);start=last=pt;draw(pt)
- };
- canvas.onpointermove=e=>{if(start&&canvas.hasPointerCapture(e.pointerId))draw(point(e))};
- canvas.onpointerup=e=>{if(start&&canvas.hasPointerCapture(e.pointerId)){draw(point(e));checkpoint(before);start=null}};
- canvas.onlostpointercapture=()=>{if(start){restore(before);start=null}};
- w.node.addEventListener('keydown',e=>{if(!root.hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redo:undo).click()}})
+ start=last=pt;draw(pt)
+ }
+ // The keyboard cursor is separate from the bitmap, including exported PNGs.
+ const cursor=el('span','paint-cursor');cursor.setAttribute('aria-hidden','true');
+ const board=$('.board',pane);board.append(cursor);
+ let pos=[W/2,H/2],drawing=false;
+ canvas.setAttribute('aria-description','Arrows move. Shift moves ten pixels. Space starts or finishes a stroke.');
+ function position(){
+ const rect=canvas.getBoundingClientRect(),box=board.getBoundingClientRect();
+ cursor.style.left=(rect.left-box.left-board.clientLeft+(pos[0]+.5)*rect.width/W)+'px';
+ cursor.style.top=(rect.top-box.top-board.clientTop+(pos[1]+.5)*rect.height/H)+'px';
+ tip.textContent=mode+' · '+pos.join(', ')+' · Space to '+(drawing?'finish':'draw')
+ }
+ canvas.onfocus=w.guard(()=>{cursor.hidden=false;position()});
+ canvas.onblur=w.guard(()=>{cursor.hidden=true;if(drawing){checkpoint(before);start=null;drawing=false}select(mode)});
+ cursor.hidden=true;
+ const observer=new ResizeObserver(w.guard(()=>{if(!cursor.hidden)position()}));
+ observer.observe(canvas);w.cleanup=()=>observer.disconnect();
+ canvas.onkeydown=w.guard(e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||start&&!drawing)return;
+ const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!delta&&e.key!==' ')return;
+ e.preventDefault();cursor.hidden=false;
+ if(delta){
+ pos=pos.map((v,i)=>bound(v+delta[i]*(e.shiftKey?10:1),(i?H:W)-1));
+ if(drawing)draw(pos)
+ }else if(!e.repeat){
+ if(drawing){checkpoint(before);start=null}else begin(pos);
+ drawing=!!start
+ }
+ position()
+ });
+ canvas.onpointerdown=w.guard(e=>{
+ if(start||e.button!==0)return;
+ canvas.focus({preventScroll:true});cursor.hidden=true;select(mode);
+ begin(point(e));if(start)canvas.setPointerCapture(e.pointerId)
+ });
+ canvas.onpointermove=w.guard(e=>{if(start&&canvas.hasPointerCapture(e.pointerId))draw(point(e))});
+ canvas.onpointerup=w.guard(e=>{if(start&&canvas.hasPointerCapture(e.pointerId)){draw(point(e));checkpoint(before);start=null}});
+ canvas.onlostpointercapture=w.guard(()=>{if(start){restore(before);start=null}});
+ root.addEventListener('keydown',w.guard(e=>{if(!root.hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?redo:undo).click()}}))
 }

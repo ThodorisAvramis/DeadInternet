@@ -1,4 +1,4 @@
-function social(root){
+function social(root,w){
  const pane=el('div','gplus');root.append(pane);
  const nav=el('nav','','<b>Google<span>+</span></b>'),stream=el('div','stream');pane.append(nav,stream);
  const users=['Guest','Maya R.','Theo K.','Oliver P.'];
@@ -29,34 +29,34 @@ function social(root){
  page('Home');
  const form=el('form','post','<textarea aria-label="New post" required maxlength="480" placeholder="Share what’s new…"></textarea><div><select aria-label="Share with">'+options('Public')+'</select><button class="share">Share</button></div>');
  const pick=el('select');pick.setAttribute('aria-label','Filter stream');pick.innerHTML=options('All circles');pick.value=String(filter);
- pick.onchange=()=>{filter=Number(pick.value);home()};
- form.onsubmit=event=>{
+ pick.onchange=w.guard(()=>{filter=Number(pick.value);home();$('select',stream).focus()});
+ form.onsubmit=w.guard(event=>{
  event.preventDefault();const msg=$('textarea',form).value.trim();
- if(!msg)return;
+ if(!msg)return notify('Give your circles something to read.');
  const target=Number($('select',form).value);
- posts.unshift({user:0,msg,to:circles[target]?.name??'Public',target,n:0});filter=-1;home()
- };
+ posts.unshift({user:0,msg,to:circles[target]?.name??'Public',target,n:0});filter=-1;home();$('textarea',stream).focus()
+ });
  stream.append(pick,form);
  const shown=posts.filter(p=>filter===-1||circles[filter].members.includes(p.user)||p.target===filter);
- if(!shown.length)stream.append(el('p','','No posts yet. Add people from Circles.'));
+ if(!shown.length)stream.append(el('p','','Quiet in this circle. Add a friend or share the first post.'));
  shown.forEach(card)
  }
  function membership(box,i){
  for(const c of circles){
  const label=el('label','check','<input type="checkbox"> '+esc(c.name));
  const input=$('input',label);input.checked=c.members.includes(i);
- input.onchange=()=>{if(input.checked)c.members.push(i);else c.members=c.members.filter(v=>v!==i)};
+ input.onchange=w.guard(()=>{if(input.checked)c.members.push(i);else c.members=c.members.filter(v=>v!==i)});
  box.append(label)
  }
  }
  function edit(){
  page('Circles');
  const form=el('form','circleform','<input maxlength="24" required aria-label="Circle name" placeholder="New circle"><button class="share">Create</button>');
- form.onsubmit=event=>{
+ form.onsubmit=w.guard(event=>{
  event.preventDefault();const name=$('input',form).value.trim();if(!name)return;
  if(circles.some(c=>c.name.toLowerCase()===name.toLowerCase()))return notify('This circle already exists.');
- circles.push({name,members:[]});edit();notify('Circle created.')
- };
+ circles.push({name,members:[]});edit();$('.circleform input',stream).focus();notify('Circle created.')
+ });
  stream.append(form,el('p','','Choose who belongs in each circle.'));
  for(let i=1;i<users.length;i++){
  const box=el('div','post memberships');box.append(button(avatar(i)+users[i],()=>profile(i),'person'));membership(box,i);stream.append(box)

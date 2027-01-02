@@ -1,6 +1,6 @@
 function browser(root,w){
  const pane=el('div','browser');
- pane.innerHTML='<nav></nav><form><label>Address</label><input aria-label="Address" autocomplete="off" spellcheck="false"><button>Go</button></form><div class="web"></div><div class="iefoot">Done · Local archive only</div>';root.append(pane);
+ pane.innerHTML='<nav></nav><form><label>Address</label><input aria-label="Address" placeholder="Try home.test" autocomplete="off" spellcheck="false"><button>Go</button></form><div class="web"></div><div class="iefoot">Done · Local archive only</div>';root.append(pane);
  const web=$('.web',pane),field=$('input',pane);
  const sites={
  'home.test':['Portal','<h2>Web<span>Way</span>!</h2><p>Your directory to the World Wide Web</p><hr><h3>Featured sites</h3><a href="geocities.test">GeoCities · Your homepage</a><p>Visit your own corner of the web.</p><a href="stars.test">Luna’s Space Page</a><p>Astronomy, constellations &amp; a guestbook.</p><a href="pixel.test">Pixel Café</a><p>Desktop backgrounds for your home computer.</p><a href="blog.test">The Daily Dial-Up</a><p>A weblog from the summer of 2003.</p><hr><small>Best viewed in 800 × 600 · June 2003</small>'],
@@ -14,6 +14,7 @@ function browser(root,w){
  $('nav',pane).append(back,next,button('Home',()=>go('home.test')),button('Refresh',()=>go(stack[at],false)));
  function go(address,push=true){
  const url=address.toLowerCase().trim().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'');
+ if(!url){field.focus();return notify('Address missing. Try home.test or choose Home.')}
  if(push){stack.splice(++at);stack.push(url)}
  back.disabled=at<=0;next.disabled=at===stack.length-1;field.value='http://'+url;
  if(url==='geocities.test'){
@@ -22,16 +23,16 @@ function browser(root,w){
  }
  const [cls,content]=Object.hasOwn(sites,url)?sites[url]:['Error','<h3>The page cannot be displayed</h3><p>This browser only visits pages in the museum directory.</p><a href="home.test">Return to WebWay</a>'];
  web.className='web '+cls;web.innerHTML=content;web.scrollTop=0;
- for(let a of web.querySelectorAll('a')){const dest=a.getAttribute('href');a.href='#'+dest;a.onclick=event=>{event.preventDefault();go(dest)}}
- if(cls==='Geo')$('button',web).onclick=()=>launch('geo');
+ for(let a of web.querySelectorAll('a')){const dest=a.getAttribute('href');a.href='#'+dest;a.onclick=w.guard(event=>{event.preventDefault();go(dest)});}
+ if(cls==='Geo')$('button',web).onclick=w.guard(()=>launch('geo'));
  if(cls==='Cafe'){
- landscape($('canvas',web),3);$('button',web).onclick=()=>{settings.theme=3;paint();windows.get('display')?.mark();save();notify('Rosewood wallpaper applied.')}
+ landscape($('canvas',web),3);$('button',web).onclick=w.guard(()=>{settings.theme=3;paint();windows.get('display')?.mark();save();notify('Rosewood wallpaper applied.')});
  }
  if(url==='guest.test'){
  function show(){$('section',web).replaceChildren(...entries.map(t=>el('p','',esc(t))))}
- show();$('form',web).onsubmit=event=>{event.preventDefault();const input=$('input',web);if(input.value.trim())entries.unshift('Guest: '+input.value.trim());input.value='';show()}
+ show();$('form',web).onsubmit=w.guard(event=>{event.preventDefault();const input=$('input',web);if(input.value.trim())entries.unshift('Guest: '+input.value.trim());input.value='';show()});
  }
  }
- $('form',pane).onsubmit=event=>{event.preventDefault();go(field.value)};field.onfocus=()=>field.select();
- w.go=go;go('home.test')
+ $('form',pane).onsubmit=w.guard(event=>{event.preventDefault();go(field.value)});field.onfocus=w.guard(()=>field.select());
+ w.go=w.guard(go);go('home.test')
 }

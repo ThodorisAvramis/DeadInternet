@@ -6,7 +6,7 @@ function winamp(root,w){
  chooser.type='file';chooser.multiple=true;chooser.accept='audio/*';chooser.hidden=true;pane.append(chooser);
  const ctx=$('canvas',pane).getContext('2d'),files=[],filters=[],controls=[];
  let ac,analyser,anim,repeat=false,shuffle=false,index=-1,skin=0,dead=false;
- const volume=$('.trackinfo input',pane);volume.oninput=()=>audio.volume=+volume.value/100;volume.oninput();
+ const volume=$('.trackinfo input',pane);volume.oninput=w.guard(()=>audio.volume=+volume.value/100);volume.oninput();
  const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':');
  function status(msg){state.textContent=msg}
  function spectrum(){
@@ -17,7 +17,7 @@ function winamp(root,w){
  const h=analyser?Math.floor(buffer[Math.floor(i**1.4)]/16):Math.floor(6+3*Math.sin(i*.65)+3*Math.sin(i*1.53));
  for(let j=0;j<h;j++){ctx.fillStyle=j>12?'#ff5429':j>8?'#ffd900':['#62f964','#28eaff','#fc89fa'][skin];ctx.fillRect(i*4,31-j*2,3,1)}
  }
- if(!dead&&!audio.paused&&!audio.ended)anim=requestAnimationFrame(spectrum)
+ if(!dead&&!reduced.matches&&!audio.paused&&!audio.ended)anim=requestAnimationFrame(w.guard(spectrum))
  }
  function graph(){
  if(!window.AudioContext)return;
@@ -30,13 +30,13 @@ function winamp(root,w){
  }
  node.connect(analyser);analyser.connect(ac.destination)
  }
- if(ac.state==='suspended')ac.resume()
+ if(ac.state==='suspended')ac.resume().catch(()=>status('PRESS PLAY TO RESUME'))
  }
  function paintQueue(){
  tracks.replaceChildren();
- if(!files.length){tracks.append(el('div','empty','Choose audio from your device or drop files here.<br>Playback stays on this device.'));return}
+ if(!files.length){tracks.append(el('div','empty','Your playlist is waiting. Add a local track and press Play.<br>Files stay on this device.'));return}
  files.forEach((f,i)=>{
- const b=button('',()=>load(i,true),'track');b.textContent=(i+1)+'. '+f.name;b.setAttribute('aria-pressed',String(i===index));tracks.append(b)
+ const b=button('',()=>load(i,!audio.paused),'track');b.textContent=(i+1)+'. '+f.name;b.setAttribute('aria-pressed',String(i===index));tracks.append(b)
  })
  if(index>=0){const b=tracks.children[index];if(b.offsetTop<tracks.scrollTop||b.offsetTop+b.offsetHeight>tracks.scrollTop+tracks.clientHeight)tracks.scrollTop=b.offsetTop}
  }
@@ -61,19 +61,19 @@ function winamp(root,w){
  files.forEach(f=>URL.revokeObjectURL(f.url));files.length=0;index=-1;seek.disabled=true;seek.value=0;
  song.textContent='NO FILES LOADED';song.title='';$('output',pane).textContent='00:00';status('STOPPED');paintQueue()
  }
- function next(){load(index+1+(shuffle&&files.length>1?Math.floor(Math.random()*(files.length-1)):0),true)}
- audio.onplaying=()=>{status('PLAYING');cancelAnimationFrame(anim);spectrum()};
- audio.onpause=()=>{cancelAnimationFrame(anim);if(index>=0&&!audio.ended&&audio.currentTime>0)status('PAUSED')};
- audio.onended=()=>{if(repeat){audio.currentTime=0;play()}else if(index<files.length-1||shuffle)next();else status('FINISHED')};
- audio.onerror=()=>{if(index>=0)status('UNSUPPORTED AUDIO')};
- audio.onloadedmetadata=()=>{seek.disabled=!Number.isFinite(audio.duration)};
- audio.ontimeupdate=()=>{if(index<0)return;$('output',pane).textContent=time(audio.currentTime);if(audio.duration)seek.value=audio.currentTime/audio.duration*1000};
- seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value/1000*audio.duration};
- chooser.onchange=()=>{add(chooser.files);chooser.value=''};
- pane.ondragover=e=>e.preventDefault();pane.ondrop=e=>{e.preventDefault();add(e.dataTransfer.files)};
+ function next(playing=!audio.paused){load(index+1+(shuffle&&files.length>1?Math.floor(Math.random()*(files.length-1)):0),playing)}
+ audio.onplaying=w.guard(()=>{status('PLAYING');cancelAnimationFrame(anim);spectrum()});
+ audio.onpause=w.guard(()=>{cancelAnimationFrame(anim);if(index>=0&&!audio.ended&&audio.currentTime>0)status('PAUSED')});
+ audio.onended=w.guard(()=>{if(repeat){audio.currentTime=0;play()}else if(index<files.length-1||shuffle)next(true);else status('FINISHED')});
+ audio.onerror=w.guard(()=>{if(index>=0)status('UNSUPPORTED AUDIO')});
+ audio.onloadedmetadata=w.guard(()=>{seek.disabled=!Number.isFinite(audio.duration)});
+ audio.ontimeupdate=w.guard(()=>{if(index<0)return;$('output',pane).textContent=time(audio.currentTime);if(audio.duration)seek.value=audio.currentTime/audio.duration*1000});
+ seek.oninput=w.guard(()=>{if(Number.isFinite(audio.duration))audio.currentTime=+seek.value/1000*audio.duration});
+ chooser.onchange=w.guard(()=>{add(chooser.files);chooser.value=''});
+ pane.ondragover=w.guard(e=>e.preventDefault());pane.ondrop=w.guard(e=>{e.preventDefault();add(e.dataTransfer.files)});
  const keys=$('.keys',pane);
  for(const [name,label,fn] of [
- ['Previous','|◀',()=>load(index-1,true)],['Play','▶',play],['Pause','Ⅱ',()=>audio.pause()],
+ ['Previous','|◀',()=>load(index-1,!audio.paused)],['Play','▶',play],['Pause','Ⅱ',()=>audio.pause()],
  ['Stop','■',()=>{audio.pause();audio.currentTime=0;status('STOPPED')}],['Next','▶|',next],
  ['Shuffle','SHUF',()=>shuffle=!shuffle],['Repeat','REP',()=>repeat=!repeat]
  ]){
@@ -83,12 +83,19 @@ function winamp(root,w){
  for(const hz of [60,170,310,600,1000,3000,6000,12000]){
  const label=el('label','', '<input type="range" min="-12" max="12" value="0">'+(hz>=1000?hz/1000+'K':hz));
  const s=$('input',label);s.dataset.hz=hz;tooltip(s,hz+' Hz gain');const i=controls.push(s)-1;
- s.oninput=()=>{if(filters[i])filters[i].gain.value=+s.value;s.setAttribute('aria-valuetext',s.value+' dB')};bands.append(label)
+ s.oninput=w.guard(()=>{if(filters[i])filters[i].gain.value=+s.value;s.setAttribute('aria-valuetext',s.value+' dB')});bands.append(label)
  }
  const actions=el('div','amp-actions');
  actions.append(button('Flat',()=>controls.forEach(s=>{s.value=0;s.oninput()}),'metal'),
  button('Skin',()=>{skin=(skin+1)%3;pane.dataset.skin=skin;if(audio.paused)spectrum()},'metal'));bands.append(actions);
- $('.filebar',pane).append(button('+ Add audio',()=>chooser.click(),'metal'),button('Clear list',clear,'metal'));
+ const mute=button('Mute',()=>{
+ audio.muted=!audio.muted;mute.textContent=audio.muted?'Unmute':'Mute';
+ mute.setAttribute('aria-pressed',String(audio.muted))
+ },'metal');
+ mute.setAttribute('aria-pressed','false');
+ $('.filebar',pane).append(button('+ Add audio',()=>chooser.click(),'metal'),mute,button('Clear list',clear,'metal'));
+ const motion=w.guard(()=>{cancelAnimationFrame(anim);spectrum()});
+ reduced.addEventListener('change',motion);
  paintQueue();spectrum();
- w.cleanup=()=>{dead=true;cancelAnimationFrame(anim);clear();if(ac)ac.close()}
+ w.cleanup=()=>{dead=true;reduced.removeEventListener('change',motion);cancelAnimationFrame(anim);clear();if(ac)ac.close()}
 }
