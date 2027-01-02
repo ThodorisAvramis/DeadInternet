@@ -11,8 +11,9 @@ Send an MSN nudge, change your MySpace Top 8, or build a GeoCities homepage and 
 Download [the standalone HTML file](dist/index.html) using GitHub’s **Download raw file** button and open it in your browser. The museum runs offline without an account or installation.
 
 - Click or tap an icon to open an exhibit. **History** explains the period and links to sources. **Experience** takes you back to your session.
-- Open **Start → Time Machine** and pick a year from 1994 to 2019. The ranges describe the product or interface era featured in each exhibit.
-- Drag a title bar to move a window, double-click it to maximize, or resize from the striped corner. Press **Esc** to minimize. On phones, use the taskbar to switch apps.
+- Select the taskbar year or open **Start → Time Machine** and pick a year from 1994 to 2019. The ranges describe the product or interface era featured in each exhibit.
+- Drag a title bar to move a window, double-click it to maximize, or resize from the striped corner. Press **Esc** to minimize. At widths up to 650 pixels, one window fills the desktop. Use Close to go back or switch apps on the taskbar.
+- Tab through controls and press Enter to activate them. The Start menu also accepts arrow keys. Paint supports the arrow keys to move, Shift for ten-pixel steps and Space to begin or finish a stroke.
 
 ## Three things to try
 
@@ -34,9 +35,9 @@ Open **Windows XP** and find the to-do list in My Documents. Try a simulated cal
 
 ## What stays on your device
 
-The desktop saves preferences and explored exhibit IDs in local storage under `di.prefs.v1` when available. Choose **Read Me** to reset progress. Chats, profiles and posts are temporary. The GeoCities homepage and shared artwork can survive closing an exhibit, but disappear on reload. Use **Save PNG** to keep a drawing.
+The desktop saves preferences and explored exhibit IDs in local storage under `di.prefs.v1` when available. Choose **Read Me** to reset just your progress. **Start → About / Reset museum** clears the museum’s preferences, visits and welcome tip and reloads the desktop after confirmation. If storage is unavailable, the desktop keeps working in memory. Chats, profiles and posts are temporary. The GeoCities homepage and shared artwork can survive closing an exhibit, but disappear on reload. Use **Save PNG** to keep a drawing.
 
-Winamp plays browser-supported audio files locally. The audio never uploads. Skype uses no microphone or camera. Contacts and sample posts are fictional. The browser exhibit visits local pages only. External reading links open separately. The app includes no analytics or third-party runtime dependencies.
+Sound effects are off by default. Winamp plays browser-supported files locally after you press Play and has a separate mute button. The audio never uploads. Skype uses no microphone or camera. Contacts and sample posts are fictional. The browser exhibit visits local pages only. External reading links open separately. The app includes no analytics or third-party runtime dependencies.
 
 ## Build and test
 
@@ -46,7 +47,7 @@ Use Node.js 20 or later. Run the following from the repository root.
 node build.mjs
 ```
 
-Open `dist/index.html` to see the result. The build combines the JavaScript, CSS and exhibit data into one file. Commit the regenerated file with any source changes so the offline copy stays current.
+Open `dist/index.html` to see the result. The build combines the JavaScript, CSS and exhibit data into one file. The build also copies the desktop screenshot and ghost icon for sharing and browser tabs. Include the regenerated files with source changes.
 
 The optional end-to-end suite uses Playwright in fresh Chromium contexts at 1280 × 800, 390 × 844 and 320 × 568.
 
@@ -63,7 +64,7 @@ To use an existing browser, set `BROWSER_CHANNEL` to `chrome` or `BROWSER_PATH` 
 1. Add the exhibit metadata, historical context and sources to `src/collection.json`.
 2. Draw an icon in `src/icons.js`. Match its name to the exhibit ID.
 3. Add a JavaScript module and stylesheet to the file lists in `build.mjs`.
-4. Register the exhibit in `src/main.js`. Its handler receives the container, window and metadata. Use the window's `cleanup` callback to release resources on close.
+4. Register the exhibit in `src/main.js`. Its handler receives the container, window and metadata. Wrap event handlers and timers in `w.guard` so failures stay within the exhibit. Use the window's `cleanup` callback to release resources on close.
 5. Update the exhibit count and tests, then rebuild.
 
 The shared window manager lives in `src/shell.js`. The catalog, history tabs and Time Machine live in `src/museum.js`.
@@ -73,8 +74,8 @@ The shared window manager lives in `src/shell.js`. The catalog, history tabs and
 The live museum uses Direct Upload. Pushing to GitHub alone does not publish an update.
 
 1. Run `node build.mjs` from the repository root.
-2. Check that `dist` contains both `index.html` and `_headers`. The latter sets the response headers on Cloudflare.
-3. In Cloudflare, open **Workers & Pages**, select `deadinternet-museum` and create a production deployment. Upload the `dist` folder, or a ZIP with both files at the archive root.
+2. Check that `dist` contains `index.html`, `ghost.svg`, `museum.jpg` and `_headers`. The last file sets the response headers on Cloudflare.
+3. In Cloudflare, open **Workers & Pages**, select `deadinternet-museum` and create a production deployment. Upload the `dist` folder, or a ZIP with all four files at the archive root.
 4. Open [the live museum](https://deadinternet-museum.pages.dev/) and check the exhibits.
 
 The previous Netlify address is reserved for forwarding visitors. Keep its redirect separate from the Cloudflare files.

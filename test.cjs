@@ -23,11 +23,40 @@ const path=require('node:path');
  await clickText(pane+' .tabs','History');
  assert(await p.locator(pane+'.history a').count()>=2);
  await clickText(pane+' .tabs','Experience');
+ const unlabeled=p.locator('.win.current').getByRole('button',{name:'',exact:true});
+ assert.equal(await unlabeled.count(),0,id+' has an unnamed button');
  const spills=await p.locator(pane+'.experience').evaluate(n=>[n,...n.querySelectorAll('div,nav,form,aside')].filter(e=>!e.matches('.feedpage nav')&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+3).map(e=>[e.className,e.scrollWidth,e.clientWidth]));
  assert.deepEqual(spills,[],id+': '+JSON.stringify(spills));
  };
  await p.goto(pathToFileURL(path.resolve('dist/index.html')).href);
+ assert(await p.locator('#welcome').isVisible());
+ assert.equal(await p.locator('#welcome .title img').count(),1);
+ if(width===390)await p.keyboard.press('Escape');
+ else await click('#welcome button');
+ await p.waitForFunction(()=>JSON.parse(localStorage.getItem('di.prefs.v1')).welcomed);
  assert(await p.locator('.tile').count()===10);
+ assert(await p.locator('.current[role=dialog]').isVisible());
+ if(width===1280&&process.env.UPDATE_SCREENSHOT){
+ await p.mouse.move(1,1);
+ await p.locator('.shelf-head h2').click();
+ await p.screenshot({path:'docs/museum.jpg',quality:94})
+ }
+ await p.locator('#year').focus();await p.keyboard.press('Enter');
+ assert(await p.locator('.machine input:focus').count());
+ assert.equal(await p.innerText('.machine output'),'2005');
+ await p.keyboard.press('ArrowRight');assert.equal(await p.innerText('#year'),'2006');
+ if(width<=650){
+ assert.equal(await p.locator('.win:visible').count(),1);
+ assert(await p.locator('.current .close span').isVisible());
+ assert(await p.locator('.current .expand').isHidden());
+ assert(await p.locator('.current .grip').isHidden());
+ await p.locator('.current .title strong').dblclick();
+ assert.equal(await p.locator('.win.max').count(),0)
+ }
+ await p.keyboard.press('Escape');
+ assert(await p.locator('.win.museum.current').isVisible());
+ await click('#year');await close();
+ assert.equal(await p.locator('.win:visible').count(),1);
  if(width>650){
  const win=p.locator('.win.museum'),r=await win.boundingBox();
  const drag=async(x,y,dx,dy)=>{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:4});await p.mouse.up()};
@@ -61,6 +90,9 @@ const path=require('node:path');
  assert.match(await p.innerText('.progress'),/5 of 10/);
  await open('paint');
  const canvas=p.locator('.board canvas'),r=await canvas.boundingBox();
+ await canvas.focus();await p.keyboard.press('Space');await p.keyboard.press('ArrowRight');await p.keyboard.press('Space');
+ assert.equal(await canvas.evaluate(c=>c.getContext('2d').getImageData(180,120,1,1).data[0]),18);
+ await clickText('.paintmenu','Undo');
  await click('[title="Rectangle"]');
  await p.mouse.move(r.x+r.width*.2,r.y+r.height*.2);await p.mouse.down();
  await p.mouse.move(r.x+r.width*.8,r.y+r.height*.8);await p.mouse.up();
@@ -90,8 +122,11 @@ const path=require('node:path');
  // Silent PCM test fixture for local playback, seeking and queue controls.
  const wav=Buffer.alloc(80044);wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
  await p.setInputFiles('.winamp input[type=file]',['A.wav','B.wav'].map(name=>({name,mimeType:'audio/wav',buffer:wav})));
+ assert.equal(await p.innerText('.transport'),'READY');
+ await clickText('.filebar','Mute');assert(await p.locator('.filebar [aria-pressed=true]').isVisible());
+ await clickText('.filebar','Unmute');
  await click('.keys [title=Play]');await p.waitForSelector('.transport:text("PLAYING")');
- await click('.keys [title=Pause]');await click('.keys [title=Next]');assert.equal(await p.innerText('.song'),'B.wav');await click('.seek');await click('.keys [title=Stop]');await clickText('.filebar','Clear list');assert.equal(await p.locator('.track').count(),0);await close();
+ await click('.keys [title=Pause]');await click('.keys [title=Next]');assert.equal(await p.innerText('.song'),'B.wav');assert.equal(await p.innerText('.transport'),'READY');await click('.seek');await click('.keys [title=Stop]');await clickText('.filebar','Clear list');assert.equal(await p.locator('.track').count(),0);await close();
  assert.match(await p.innerText('.progress'),/10 of 10/);
  await click('#start');await clickText('#popup','Wallpapers');await clickText('.swatches','Moon lake');await close();
  await click('#start');await clickText('#popup','Time Machine');
@@ -101,8 +136,37 @@ const path=require('node:path');
  await clickText('.dial','All years');assert.equal(await p.locator('.period .event').count(),10);await click('.event');assert(await p.locator('.current .history').isVisible());
  await p.reload();assert.match(await p.innerText('.progress'),/10 of 10/);
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('di.prefs.v1')).theme),1);
+ assert(await p.locator('#welcome').isHidden());
+ assert.equal(await p.locator('.tile.seen').count(),10);
+ await p.locator('#start').focus();await p.keyboard.press('Enter');
+ await p.keyboard.press('ArrowDown');await p.keyboard.press('Tab');
+ assert.equal(await p.innerText('#popup :focus'),'About / Reset museum');
+ await p.keyboard.press('Enter');
+ await click('.about-museum button');await clickText('#confirm-reset','Cancel');
+ assert.equal(await p.locator('.tile.seen').count(),10);
+ await click('.about-museum button');
+ await Promise.all([p.waitForEvent('load'),click('#confirm-reset .danger')]);
+ assert(await p.locator('#welcome').isVisible());
+ assert.equal(await p.locator('.tile.seen').count(),0);
  await p.close();console.log(width+'x'+height+' passed')
  }
+ // Exercise disabled storage, a failed mount and an exception in a running exhibit.
+ const p=await browser.newPage();
+ p.setDefaultTimeout(5000);
+ p.on('pageerror',err=>errors.push(err.message));
+ const html=require('node:fs').readFileSync('dist/index.html','utf8')
+ .replace('function chat(root,w,e){',`function chat(root,w,e){
+ if(!window.tried){window.tried=true;throw Error('test mount')}
+ `)
+ .replace("add(selected,'','You sent a nudge!');","throw Error('test click');");
+ await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('disabled')}}));
+ await p.goto('about:blank');
+ await p.setContent(html);
+ await p.click('#welcome button');await p.click('[data-app=msn]');
+ await p.getByText('Try again').click();await p.getByText('Nudge',{exact:true}).click();
+ await p.getByText('Back to Museum').click();await p.click('[data-app=xp]');
+ assert(await p.locator('.current .luna').isVisible());
+ await p.close();console.log('Storage fallback and exhibit recovery passed');
  }finally{await browser.close();if(errors.length)console.error(errors)}
  assert.deepEqual(errors,[]);
 })().catch(err=>{console.error(err);process.exitCode=1});
